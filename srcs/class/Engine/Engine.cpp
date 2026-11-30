@@ -1,6 +1,6 @@
 #include "Engine/Engine.hpp"
 
-Engine::Engine(void) : _running(false), _mouse_state({0, 0}), _display_vec({{"Default", std::make_shared<Display>("Default", (SDL_Color){0, 0, 0, 0})}}),
+Engine::Engine(void) : _running(false), _mouse_state({0, 0}), _display_vec({{"Default", std::make_shared<Display>("Default", (SDL_Color){0, 0, 0, 0}, [](Display &dis){(void)dis;})}}),
 	_current_display(this->_display_vec["Default"])
 {
 	if (SDL_Init(SDL_INIT_VIDEO) != 0)
@@ -124,28 +124,12 @@ Engine::~Engine()
 	return ;
 }
 
-std::shared_ptr<Display>	Engine::addDisplay(std::string const name, SDL_Color const background_color)
+std::shared_ptr<Display>	Engine::addDisplay(std::string const name, SDL_Color const background_color, std::function<void(Display &)> displayCreationFunction)
 {
-	auto new_display_pair = this->_display_vec.try_emplace(name, std::make_shared<Display>(name, background_color));
-
+	auto new_display_pair = this->_display_vec.try_emplace(name, std::make_shared<Display>(name, background_color, displayCreationFunction));
 	if (new_display_pair.second == false)
 		throw DisplayCreationError(name);
-	else
-		return (new_display_pair.first->second);
-}
-
-void	Engine::addDisplayButton(std::string const display_name, std::string const name, SDL_Renderer *renderer, std::string const button_text, SDL_Color const text_color, TTF_Font *text_font, SDL_Rect const button_shape, SDL_Color const background_color, std::function<void ()> func)
-{
-	if (this->_display_vec.find(display_name) == this->_display_vec.end())
-		throw DisplayNotFoundedError(display_name);
-	this->_display_vec[display_name]->addButton(name, renderer, button_text, text_color, text_font, button_shape, background_color, func);
-	return ;
-}
-
-void	Engine::addCurrentDisplayButton(std::string const name, SDL_Renderer *renderer, std::string const button_text, SDL_Color const text_color, TTF_Font *text_font, SDL_Rect const button_shape, SDL_Color const background_color, std::function<void ()> func)
-{
-	this->_current_display->addButton(name, renderer, button_text, text_color, text_font, button_shape, background_color, func);
-	return ;
+	return (new_display_pair.first->second);
 }
 
 int	Engine::event(void)
@@ -197,9 +181,11 @@ void	Engine::render(void)
 
 void	Engine::setCurrentDisplay(std::string const name)
 {
+	this->_current_display->unloadDisplay();
 	if (this->_display_vec.find(name) == this->_display_vec.end())
 		throw DisplayNotFoundedError(name);
 	this->_current_display = this->_display_vec[name];
+	this->_current_display->loadDisplay();
 	return ;
 }
 

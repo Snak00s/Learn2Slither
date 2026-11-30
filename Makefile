@@ -11,6 +11,7 @@ CXXFLAGS += -I$(HEADERS)
 SRCS			= main.cpp	\
 					utils.cpp	\
 					class/Parser.cpp	\
+					class/Engine/Text.cpp	\
 					class/Engine/Button.cpp	\
 					class/Engine/Engine.cpp	\
 					class/Engine/Display.cpp	\

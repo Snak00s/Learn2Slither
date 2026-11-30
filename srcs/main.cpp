@@ -7,29 +7,53 @@ void	initEngine(Engine &engine)
 	const int	screen_width = engine.getDisplayWidth();
 	const int	screen_height = engine.getDisplayHeight();
 
-	engine.addDisplay("Title_screen", {99, 194, 110, 0});
+	engine.addDisplay("Title_screen", {99, 194, 110, 0},
+		[&engine, screen_width, screen_height](Display &dis){
+			dis.addText(engine.getRenderer(), "Learn2Slither", {255, 255, 255, 0}, engine.getFont(), {screen_width / 2, screen_height / 2, 0, 0}, 2.5);
+			dis.addButton("Enter", engine.getRenderer(),
+				"Enter", {0, 0, 0, 0}, engine.getFont(),
+				{ screen_width / 2 - 75, screen_height / 2 + 100, 150, 50 }, { 255, 255, 255, 0 },
+				[&engine](Button &but)
+				{
+					(void)but;
+					engine.setCurrentDisplay("Test");
+				},
+				[](Button &but){
+					(void)but;
+					but.setActionDrawColor({0, 255, 0, 0});
+				});
 
-	engine.addDisplayButton("Title_screen",
-		"Enter",
-		engine.getRenderer(),
-		"Enter",
-		{0, 0, 0, 0},
-		engine.getFont(),
-		{ screen_width / 2 - 75, screen_height / 2 + 100, 150, 50 },
-		{ 255, 255, 255, 0 },
-		[&engine](){ engine.setCurrentDisplay("Test"); });
+			dis.addButton("Quit", engine.getRenderer(),
+				"Quit", {0, 0, 0, 0}, engine.getFont(),
+				{ screen_width / 2 - 75, screen_height / 2 + 200, 150, 50 }, { 255, 255, 255, 0 },
+				[&engine](Button &but)
+				{
+					(void)but;
+					engine.quit();
+				},
+				[&engine](Button &but){
+					(void)but;
+					but.setActionDrawColor({255, 0, 0, 0});
+				});
+	});
 
-	engine.addDisplayButton("Title_screen",
-		"Quit",
-		engine.getRenderer(),
-		"Quit",
-		{0, 0, 0, 0},
-		engine.getFont(),
-		{ screen_width / 2 - 75, screen_height / 2 + 200, 150, 50 },
-		{ 255, 255, 255, 0 },
-		[&engine](){ engine.quit(); });
+	engine.addDisplay("Test", {255, 0, 0, 0},
+		[&engine, screen_width, screen_height](Display &dis){
+			dis.addButton("Back", engine.getRenderer(),
+				"Back", {0, 0, 0, 0}, engine.getFont(),
+				{ screen_width / 2 - 75, screen_height / 2 + 200, 150, 50 },
+				{ 255, 255, 255, 0},
+				[&engine](Button &but)
+				{
+					(void)but;
+					engine.setCurrentDisplay("Title_screen");
+				},
+				[](Button &but){
+					(void)but;
+					but.setActionDrawColor({0, 0, 255, 0});
+				});
+	});
 
-	engine.addDisplay("Test", {255, 0, 0, 0});
 	engine.setCurrentDisplay("Title_screen");
 }
 

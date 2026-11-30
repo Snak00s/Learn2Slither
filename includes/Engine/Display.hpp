@@ -8,6 +8,7 @@ class Display
 {
 	private:
 		std::unordered_map<std::string, Button>	_button_vec;
+		std::unordered_map<std::string, Text>	_text_vec;
 		std::string			_name;
 
 		int					_displayWidth;
@@ -17,18 +18,24 @@ class Display
 		int					_displayCenterY;
 
 		SDL_Color			_background_color;
-
-		void				_clickAction(SDL_Point const &mouse_pos);
+		std::function<void(Display &)>	_displayCreation;
 
 	public:
-		Display(std::string const name, SDL_Color const background_color);
+		Display(std::string const name, SDL_Color const background_color, std::function<void(Display &)> displayCreationFunction);
 		~Display();
 
 
 		void	render(SDL_Renderer *renderer);
-		void	addButton(std::string const name, SDL_Renderer *renderer, std::string const button_text, SDL_Color const text_color, TTF_Font *text_font, SDL_Rect const button_shape, SDL_Color const background_color, std::function<void()> func);
-		void	generalAction(InputsState &inputs_state);
+		void	addButton(std::string const name, SDL_Renderer *renderer,
+							std::string const button_text, SDL_Color const text_color, TTF_Font *text_font,
+							SDL_Rect const button_shape, SDL_Color const background_color,
+							std::function<void(Button &)> onclickFunc, std::function<void(Button &)> mouseoverFunc);
 
+		void	addText(SDL_Renderer *renderer, std::string const button_text, SDL_Color const text_color, TTF_Font *text_font, SDL_Rect text_rect, const float scale);
+
+		void	generalAction(InputsState &inputs_state);
+		void	loadDisplay(void);
+		void	unloadDisplay(void);
 
 		std::string const getName(void);
 };

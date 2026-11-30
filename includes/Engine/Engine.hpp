@@ -32,13 +32,7 @@ class Engine
 		int							start(void);
 		void						quit(void);
 
-		std::shared_ptr<Display>	addDisplay(std::string const display_name, SDL_Color const background_color);
-		void						addDisplayButton(std::string const display_name, std::string const name, SDL_Renderer *renderer,
-														std::string const button_text, SDL_Color const text_color, TTF_Font *text_font,
-														SDL_Rect const button_shape, SDL_Color const background_color, std::function<void ()> func);
-		void						addCurrentDisplayButton(std::string const name, SDL_Renderer *renderer,
-															std::string const button_text, SDL_Color const text_color, TTF_Font *text_font,
-															SDL_Rect const button_shape, SDL_Color const background_color, std::function<void ()> func);
+		std::shared_ptr<Display>	addDisplay(std::string const display_name, SDL_Color const background_color, std::function<void(Display &)> displayCreationFunction);
 
 		int							event(void);
 		int							displayAction(void);
