@@ -48,6 +48,8 @@ class Engine
 		int							getDisplayHeight(void);
 		TTF_Font					*getFont(void);
 
+		InputsState const			&getInputState(void) const;
+
 		void						setCurrentDisplay(std::string const name);
 
 		class DisplayCreationError : public std::exception

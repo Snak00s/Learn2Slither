@@ -15,6 +15,9 @@ class InputsState
 		bool		_middle_click;
 		bool		_middle_click_hold;
 
+		bool		_wheel_up;
+		bool		_wheel_down;
+
 		bool		_esc_key;
 		bool		_esc_key_hold;
 
@@ -29,12 +32,20 @@ class InputsState
 		void	updateMousePos(void);
 		void	resetInputs(bool reset_holded);
 
+		void	mouseWheelInputs(const Sint32 wheel_input);
+
 		void	keyInputsDown(const SDL_Keycode key_input);
 		void	keyInputsUp(const SDL_Keycode key_input);
 
+		
 		bool				left_click(bool key_holded) const;
 		bool				right_click(bool key_holded) const;
 		bool				middle_click(bool key_holded) const;
+
+		bool				mouse_wheel_up(void) const;
+		bool				mouse_wheel_down(void) const;
+
+		// bool				mouse_wheel(void) const;
 		bool				esc_key(bool key_holded) const;
 		SDL_Point const		mouse_pos(void) const;
 };

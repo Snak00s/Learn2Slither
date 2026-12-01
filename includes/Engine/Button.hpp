@@ -32,6 +32,8 @@ class Button
 		void	click(void);
 		void	mouseOver(void);
 
+		void	moveToPos(const int x, const int y);
+		void	moveBut(const int move_x, const int move_y);
 		void	setActionDrawColor(SDL_Color const &color);
 
 

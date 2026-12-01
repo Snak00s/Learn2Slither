@@ -7,50 +7,108 @@ void	initEngine(Engine &engine)
 	const int	screen_width = engine.getDisplayWidth();
 	const int	screen_height = engine.getDisplayHeight();
 
-	engine.addDisplay("Title_screen", {99, 194, 110, 0},
+	engine.addDisplay("Title_screen", GAME_MAIN_COLOR,
 		[&engine, screen_width, screen_height](Display &dis){
-			dis.addText(engine.getRenderer(), "Learn2Slither", {255, 255, 255, 0}, engine.getFont(), {screen_width / 2, screen_height / 2, 0, 0}, 2.5);
+			dis.addText(1, engine.getRenderer(), "Learn", BLACK_COLOR, engine.getFont(), {450, screen_height / 2 - 100, 0, 0}, 3);
+			dis.addText(2, engine.getRenderer(), "2", BLACK_COLOR, engine.getFont(), {450, screen_height / 2, 0, 0}, 3);
+			dis.addText(3, engine.getRenderer(), "Slither", BLACK_COLOR, engine.getFont(), {450, screen_height / 2 + 100, 0, 0}, 3);
+
 			dis.addButton("Enter", engine.getRenderer(),
-				"Enter", {0, 0, 0, 0}, engine.getFont(),
-				{ screen_width / 2 - 75, screen_height / 2 + 100, 150, 50 }, { 255, 255, 255, 0 },
+				"Enter", BLACK_COLOR, engine.getFont(),
+				{ screen_width / 2 + 200, screen_height / 2 - 75, 150, 50 }, { 221, 236, 240, 0 },
+				//click action
 				[&engine](Button &but)
 				{
 					(void)but;
-					engine.setCurrentDisplay("Test");
+					engine.setCurrentDisplay("Lobby");
 				},
+				//mouseover action
 				[](Button &but){
 					(void)but;
-					but.setActionDrawColor({0, 255, 0, 0});
+					but.setActionDrawColor(GREEN_COLOR);
 				});
 
 			dis.addButton("Quit", engine.getRenderer(),
-				"Quit", {0, 0, 0, 0}, engine.getFont(),
-				{ screen_width / 2 - 75, screen_height / 2 + 200, 150, 50 }, { 255, 255, 255, 0 },
+				"Quit", BLACK_COLOR, engine.getFont(),
+				{ screen_width / 2 + 200, screen_height / 2 + 25, 150, 50 }, { 221, 236, 240, 0 },
+				//cick action
 				[&engine](Button &but)
 				{
 					(void)but;
 					engine.quit();
 				},
-				[&engine](Button &but){
+				//mouseover action
+				[&engine](Button &but)
+				{
 					(void)but;
-					but.setActionDrawColor({255, 0, 0, 0});
+					but.setActionDrawColor(RED_COLOR);
 				});
 	});
 
-	engine.addDisplay("Test", {255, 0, 0, 0},
+	engine.addDisplay("Lobby", GAME_MAIN_COLOR,
 		[&engine, screen_width, screen_height](Display &dis){
 			dis.addButton("Back", engine.getRenderer(),
-				"Back", {0, 0, 0, 0}, engine.getFont(),
-				{ screen_width / 2 - 75, screen_height / 2 + 200, 150, 50 },
-				{ 255, 255, 255, 0},
+				"Back", BLACK_COLOR, engine.getFont(),
+				{ screen_width - 200, screen_height - 90, 150, 50 },
+				WHITE_COLOR,
+				//click action
 				[&engine](Button &but)
 				{
 					(void)but;
 					engine.setCurrentDisplay("Title_screen");
 				},
-				[](Button &but){
+				//mouseover action
+				[](Button &but)
+				{
 					(void)but;
-					but.setActionDrawColor({0, 0, 255, 0});
+					but.setActionDrawColor(BLUE_COLOR);
+				});
+			dis.addHud("Model_list", engine.getRenderer(),
+				{25, 75, 200, screen_height - 100}, GOLD_COLOR,
+				//click action
+				[](Hud &hud)
+				{
+					(void)hud;
+					std::cout << "click" << std::endl;
+				},
+				//wheelmove action
+				[&engine](Hud &hud)
+				{
+					(void)hud;
+					if (engine.getInputState().mouse_wheel_up())
+						hud.moveButtons(0, -10);
+					if (engine.getInputState().mouse_wheel_down())
+						hud.moveButtons(0, 10);
+				},
+				//mouseover action
+				[](Hud &hud)
+				{
+					(void)hud;
+					// std::cout << "over" << std::endl;
+				},
+				[&engine](Hud &hud)
+				{
+					int y_delta = 0;
+					for (auto const &model : std::filesystem::directory_iterator("models"))
+					{
+						std::string const model_name = model.path().filename();
+						hud.addButton(model_name, engine.getRenderer(),
+							model_name, BLACK_COLOR, engine.getFont(),
+							{ 50 , 100 + y_delta, 150, 50 }, WHITE_COLOR,
+							//click action
+							[&engine, model](Button &but)
+							{
+								(void)but;
+								std::cout << model.file_size() << std::endl;
+							},
+							//mouseover action
+							[](Button &but)
+							{
+								(void)but;
+								but.setActionDrawColor(BLUE_COLOR);
+							});
+						y_delta += 75;
+					};
 				});
 	});
 

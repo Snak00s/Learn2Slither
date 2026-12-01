@@ -3,6 +3,7 @@
 InputsState::InputsState(void) : _left_click(false), _left_click_hold(false),
 _right_click(false), _right_click_hold(false),
 _middle_click(false), _middle_click_hold(false),
+_wheel_up(false), _wheel_down(false),
 _esc_key(false), _esc_key_hold(false)
 {
 	return ;
@@ -67,14 +68,33 @@ void	InputsState::resetInputs(bool reset_holded)
 	this->_left_click = false;
 	this->_right_click = false;
 	this->_middle_click = false;
+
 	this->_esc_key = false;
+
+	this->_wheel_up = false;
+	this->_wheel_down = false;
 
 	if (reset_holded)
 	{
 		this->_left_click_hold = false;
 		this->_right_click_hold = false;
 		this->_middle_click_hold = false;
+
 		this->_esc_key_hold = false;
+	}
+}
+
+void	InputsState::mouseWheelInputs(const Sint32 wheel_input)
+{
+	switch (wheel_input)
+	{
+		case -1:
+			this->_wheel_down = true;
+			break;
+
+		case 1:
+			this->_wheel_up = true;
+			break;
 	}
 }
 
@@ -123,6 +143,21 @@ bool			InputsState::middle_click(bool key_holded) const
 	if (key_holded)
 		return this->_middle_click_hold;
 	return this->_middle_click;
+}
+
+// bool			InputsState::mouse_wheel(void) const
+// {
+// 	return (this->_wheel_up || this->_wheel_down);
+// }
+
+bool			InputsState::mouse_wheel_up(void) const
+{
+	return (this->_wheel_up);
+}
+
+bool			InputsState::mouse_wheel_down(void) const
+{
+	return (this->_wheel_down);
 }
 
 bool			InputsState::esc_key(bool key_holded) const

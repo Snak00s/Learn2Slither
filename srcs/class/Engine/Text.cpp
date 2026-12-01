@@ -2,7 +2,7 @@
 
 Text::Text(SDL_Renderer *renderer, std::string const button_text, SDL_Color const text_color, TTF_Font *text_font, SDL_Rect const rect, const float scale)
 {
-	SDL_Surface *surface = TTF_RenderUTF8_Blended(text_font, button_text.c_str(), text_color);
+	SDL_Surface *surface = TTF_RenderUTF8_Blended(text_font, button_text.c_str(), {255, 255, 255, 0});
 	if (!surface)
 	{
 		std::cerr << "TTF_RenderText_Solid : " << TTF_GetError() << std::endl;
@@ -31,6 +31,8 @@ Text::Text(SDL_Renderer *renderer, std::string const button_text, SDL_Color cons
 	this->_text_rect.h = this->_height;
 	this->_text_rect.x = rect.x + (rect.w - this->_width) / 2;
 	this->_text_rect.y = rect.y + (rect.h - this->_height) / 2;
+
+	SDL_SetTextureColorMod(this->_text_texture, text_color.r, text_color.g, text_color.b);
 
 	SDL_FreeSurface(surface);
 }

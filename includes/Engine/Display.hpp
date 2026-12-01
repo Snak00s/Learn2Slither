@@ -1,23 +1,24 @@
 #ifndef DISPLAY_HPP
 # define DISPLAY_HPP
 
-#include "Button.hpp"
-#include "InputsState.hpp"
+#include "Hud.hpp"
 
 class Display
 {
 	private:
 		std::unordered_map<std::string, Button>	_button_vec;
-		std::unordered_map<std::string, Text>	_text_vec;
-		std::string			_name;
+		std::unordered_map<int, Text>			_text_vec;
+		std::unordered_map<std::string, Hud>	_hud_vec;
 
-		int					_displayWidth;
-		int					_displayHeight;
+		std::string						_name;
 
-		int 				_displayCenterX;
-		int					_displayCenterY;
+		int								_displayWidth;
+		int								_displayHeight;
 
-		SDL_Color			_background_color;
+		int 							_displayCenterX;
+		int								_displayCenterY;
+
+		SDL_Color						_background_color;
 		std::function<void(Display &)>	_displayCreation;
 
 	public:
@@ -31,7 +32,13 @@ class Display
 							SDL_Rect const button_shape, SDL_Color const background_color,
 							std::function<void(Button &)> onclickFunc, std::function<void(Button &)> mouseoverFunc);
 
-		void	addText(SDL_Renderer *renderer, std::string const button_text, SDL_Color const text_color, TTF_Font *text_font, SDL_Rect text_rect, const float scale);
+		void	addText(const int text_key, SDL_Renderer *renderer, std::string const button_text, SDL_Color const text_color, TTF_Font *text_font, SDL_Rect text_rect, const float scale);
+		// void	addHud(std::string const hud_key, SDL_Renderer *renderer, SDL_Rect const hud_rect, SDL_Color const hud_color,
+		// 	std::function<void()> clickFunc,std::function<void()> wheelFunc, std::function<void()> mouseoverFunc);
+
+		void	addHud(std::string const hud_key, SDL_Renderer *renderer, SDL_Rect const hud_rect, SDL_Color const hud_color,
+			std::function<void(Hud &)> clickFunc,std::function<void(Hud &)> wheelFunc, std::function<void(Hud &)> mouseoverFunc,
+			std::function<void(Hud &)> hudCreationFunction);
 
 		void	generalAction(InputsState &inputs_state);
 		void	loadDisplay(void);

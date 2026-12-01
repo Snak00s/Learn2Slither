@@ -27,11 +27,15 @@
 # include <functional>
 # include <memory>
 
+#include "Engine/sdl_color.hpp"
+
 using SNAKE_POS=std::pair<int, int>;
 using SNAKE_VEC=std::vector<std::pair<int, int>>;
 
 using BOARD_VEC=std::vector<std::vector<char>>;
 using BOARD_ROW=std::vector<char>;
+
+#define GAME_MAIN_COLOR ((SDL_Color){99, 194, 110, 0})
 
 // enum class Snake_dir {
 // 	MOVE_UP,

@@ -4,7 +4,9 @@
 Button::Button(std::string const name, SDL_Renderer *renderer,
 	std::string const button_text, SDL_Color const text_color, TTF_Font *text_font,
 	SDL_Rect const button_shape, SDL_Color const background_color,
-	std::function<void(Button &)> onclickFunc, std::function<void(Button &)> mouseoverFunc) : _name(name), _background_color_set(false), _text(renderer, button_text, text_color, text_font, button_shape, 1), /*_button_text(button_text),*/ _clickFunc(onclickFunc), _mouseOverFunc(mouseoverFunc)
+	std::function<void(Button &)> onclickFunc, std::function<void(Button &)> mouseoverFunc)
+	: _name(name), _background_color_set(false), _text(renderer, button_text, text_color, text_font, button_shape, 0.75),
+	_clickFunc(onclickFunc), _mouseOverFunc(mouseoverFunc)
 {
 	this->_button_rect = { button_shape.x, button_shape.y, button_shape.w, button_shape.h };
 
@@ -32,8 +34,10 @@ void	Button::render(SDL_Renderer *renderer)
 		SDL_SetRenderDrawColor(renderer, this->_background_color_base.r, this->_background_color_base.g, this->_background_color_base.b, this->_background_color_base.a);
 
 	SDL_RenderFillRect(renderer, &this->_button_rect);
-
-	this->_text.render(renderer);
+		
+	// SDL_RenderSetClipRect(renderer, &this->_button_rect);
+	this->_text.render(renderer, this->_button_rect);
+	// SDL_RenderSetClipRect(renderer, NULL);
 
 	return ;
 }
@@ -46,6 +50,18 @@ void	Button::click(void)
 void	Button::mouseOver(void)
 {
 	this->_mouseOverFunc(*this);
+}
+
+void	Button::moveToPos(const int x, const int y)
+{
+	this->_button_rect.x = x;
+	this->_button_rect.y = y;
+}
+
+void	Button::moveBut(const int move_x, const int move_y)
+{
+	this->_button_rect.x += move_x;
+	this->_button_rect.y += move_y;
 }
 
 void	Button::setActionDrawColor(SDL_Color const &color)

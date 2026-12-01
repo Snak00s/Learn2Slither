@@ -13,6 +13,7 @@ SRCS			= main.cpp	\
 					class/Parser.cpp	\
 					class/Engine/Text.cpp	\
 					class/Engine/Button.cpp	\
+					class/Engine/Hud.cpp	\
 					class/Engine/Engine.cpp	\
 					class/Engine/Display.cpp	\
 					class/Engine/InputsState.cpp	\

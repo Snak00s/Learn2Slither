@@ -155,7 +155,10 @@ int	Engine::event(void)
 			case SDL_MOUSEBUTTONUP:
 				this->_inputs_state.mouseInputsUp(this->_event.button.button);
 				break;
-			
+			case SDL_MOUSEWHEEL:
+				this->_inputs_state.mouseWheelInputs(this->_event.wheel.y);
+				break;
+
 			default:
 				break;
 		}
@@ -198,3 +201,7 @@ SDL_Event		&Engine::getEvent(void) { return this->_event; }
 int				Engine::getDisplayWidth(void) { return this->_displayWidth; }
 int				Engine::getDisplayHeight(void) { return this->_displayHeight; }
 TTF_Font		*Engine::getFont(void) { return this->_font; }
+InputsState const			&Engine::getInputState(void) const
+{
+	return this->_inputs_state;
+}
