@@ -21,6 +21,11 @@ Engine::Engine(void) : _running(false), _mouse_state({0, 0}), _display_vec({{"De
 		SDL_RendererInfo	openInfo;
 		SDL_GetRenderDriverInfo(i, &openInfo);
 		std::string name(openInfo.name);
+		// std::cout << name << ' ' << openInfo.max_texture_width << ' ' << openInfo.max_texture_height << std::endl;
+		// for (Uint32 i = 0; i < openInfo.num_texture_formats; i++)
+		// {
+		// 	std::cout << openInfo.texture_formats[i] << std::endl;
+		// }
 		if (name == "opengles2")
 		{
 			n = i;

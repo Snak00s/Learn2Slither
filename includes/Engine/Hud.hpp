@@ -1,7 +1,7 @@
 #ifndef HUD_HPP
 # define HUD_HPP
 
-#include "main.hpp"
+#include "header.hpp"
 #include "Button.hpp"
 #include "InputsState.hpp"
 
@@ -9,9 +9,11 @@ class Hud
 {
 	private:
 		SDL_Rect	_rect;
-		SDL_Color	_color;
+		SDL_Color	_outline_hud_color;
+		SDL_Color	_back_hud_color;
 
-		std::unordered_map<std::string, Button>	_button_vec;
+		// std::unordered_map<std::string, Button>	_button_vec;
+		std::vector<Button>						_button_vec;
 		std::unordered_map<int, Text>			_text_vec;
 		
 		std::function<void(Hud &)>	_hudCreation;
@@ -20,9 +22,14 @@ class Hud
 		std::function<void(Hud &)>	_onWheel;
 		std::function<void(Hud &)>	_onMouseOver;
 
+		uint32_t					_moveXDelta;
+		uint32_t					_moveYDelta;
+
+		int							_moveXCount;
+		int							_moveYCount;
 
 	public:
-		Hud(SDL_Rect const rect, SDL_Color const color, std::function<void(Hud &)> clickFunc, std::function<void(Hud &)> wheelFunc, std::function<void(Hud &)> mouseover_func, std::function<void(Hud &)> hudCreationFunction);
+		Hud(SDL_Rect const rect, SDL_Color const outline_color, SDL_Color const back_color, std::function<void(Hud &)> clickFunc, std::function<void(Hud &)> wheelFunc, std::function<void(Hud &)> mouseover_func, std::function<void(Hud &)> hudCreationFunction);
 		~Hud();
 
 		void	loadHud(void);
@@ -32,19 +39,37 @@ class Hud
 							std::string const button_text, SDL_Color const text_color, TTF_Font *text_font,
 							SDL_Rect const button_shape, SDL_Color const background_color,
 							std::function<void(Button &)> onclickFunc, std::function<void(Button &)> mouseoverFunc);
+		void	delButton(std::string const name);
 
-		void	addText(const int text_key, SDL_Renderer *renderer, std::string const button_text, SDL_Color const text_color, TTF_Font *text_font, SDL_Rect text_rect, const float scale);
+		void	addText(const int text_key, SDL_Renderer *renderer, std::string const button_text, SDL_Color const text_color, TTF_Font *text_font, SDL_Rect text_rect, const float scale, TEXT_POS pos_in_rect);
+		void	delText(const int text_key);
+		Text const	&getTextByKey(const int text_key);
 
 		void	render(SDL_Renderer *renderer);
 		void	generalAction(InputsState &input_state);
 
-		void	moveButtons(const int move_x, const int move_y);
+		void	moveButtonsX(bool dir);
+		void	moveButtonsY(bool dir);
 
 		void	click(void);
 		void	wheel(void);
 		void	mouseOver(void);
 
-		SDL_Rect const *getRect(void) const;
+		SDL_Rect const	*getRectP(void) const;
+		SDL_Rect const	&getRectC(void) const;
+
+		void			setScrollDeltaY(uint32_t deltaY);
+		void			setScrollDeltaX(uint32_t deltaX);
+
+		class HudAccessorError : public std::exception
+		{
+		protected:
+			std::string _error;
+		public:
+			HudAccessorError(std::string name) { this->_error = "Error : HudAccessorError \'" + name + "\'."; };
+			~HudAccessorError() = default;
+			virtual const char *what() const throw() { return (this->_error.c_str()); }
+		};
 };
 
 #endif

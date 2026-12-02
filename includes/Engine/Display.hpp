@@ -32,11 +32,9 @@ class Display
 							SDL_Rect const button_shape, SDL_Color const background_color,
 							std::function<void(Button &)> onclickFunc, std::function<void(Button &)> mouseoverFunc);
 
-		void	addText(const int text_key, SDL_Renderer *renderer, std::string const button_text, SDL_Color const text_color, TTF_Font *text_font, SDL_Rect text_rect, const float scale);
-		// void	addHud(std::string const hud_key, SDL_Renderer *renderer, SDL_Rect const hud_rect, SDL_Color const hud_color,
-		// 	std::function<void()> clickFunc,std::function<void()> wheelFunc, std::function<void()> mouseoverFunc);
+		void	addText(const int text_key, SDL_Renderer *renderer, std::string const button_text, SDL_Color const text_color, TTF_Font *text_font, SDL_Rect text_rect, const float scale, TEXT_POS pos_in_rect);
 
-		void	addHud(std::string const hud_key, SDL_Renderer *renderer, SDL_Rect const hud_rect, SDL_Color const hud_color,
+		void	addHud(std::string const hud_key, SDL_Renderer *renderer, SDL_Rect const hud_rect, SDL_Color const outline_color, SDL_Color const back_color,
 			std::function<void(Hud &)> clickFunc,std::function<void(Hud &)> wheelFunc, std::function<void(Hud &)> mouseoverFunc,
 			std::function<void(Hud &)> hudCreationFunction);
 
@@ -45,6 +43,7 @@ class Display
 		void	unloadDisplay(void);
 
 		std::string const getName(void);
+		Hud	&getHud(std::string const name);
 };
 
 #endif

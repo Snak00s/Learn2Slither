@@ -15,7 +15,7 @@ class Button
 		SDL_Color				_background_draw_color;
 		bool					_background_color_set;
 
-		Text					_text;
+		std::shared_ptr<Text>		_text;
 
 		std::function<void(Button &)>	_clickFunc;
 		std::function<void(Button &)>	_mouseOverFunc;
@@ -26,8 +26,6 @@ class Button
 			SDL_Rect const button_shape, SDL_Color const background_color, std::function<void(Button &)> onclickFunc, std::function<void(Button &)> mouseoverFunc);
 		~Button();
 
-		Button(Button const &but) = delete;
-		Button	&operator=(Button const &but) = delete;
 		void	render(SDL_Renderer *renderer);
 		void	click(void);
 		void	mouseOver(void);
@@ -37,7 +35,8 @@ class Button
 		void	setActionDrawColor(SDL_Color const &color);
 
 
-		SDL_Rect const *getRect(void) const;
+		SDL_Rect const	*getRectP(void) const;
+		SDL_Rect const	&getRectC(void) const;
 };
 
 #endif

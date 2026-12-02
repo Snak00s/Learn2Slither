@@ -24,24 +24,17 @@ void	Display::addButton(std::string const name, SDL_Renderer *renderer,
 	return ;
 }
 
-void	Display::addText(const int text_key, SDL_Renderer *renderer, std::string const button_text, SDL_Color const text_color, TTF_Font *text_font, SDL_Rect text_rect, const float scale)
+void	Display::addText(const int text_key, SDL_Renderer *renderer, std::string const button_text, SDL_Color const text_color, TTF_Font *text_font, SDL_Rect text_rect, const float scale, TEXT_POS pos_in_rect)
 {
-	this->_text_vec.try_emplace(text_key, renderer, button_text, text_color, text_font, text_rect, scale);
+	this->_text_vec.try_emplace(text_key, renderer, button_text, text_color, text_font, text_rect, scale, pos_in_rect);
 }
 
-// void	Display::addHud(std::string const hud_key, SDL_Renderer *renderer, SDL_Rect const hud_rect, SDL_Color const hud_color,
-// 			std::function<void()> clickFunc,std::function<void()> wheelFunc, std::function<void()> mouseoverFunc)
-// {
-// 	(void)renderer;
-// 	this->_hud_vec.try_emplace(hud_key, hud_rect, hud_color, clickFunc, wheelFunc, mouseoverFunc);
-// }
-
-void	Display::addHud(std::string const hud_key, SDL_Renderer *renderer, SDL_Rect const hud_rect, SDL_Color const hud_color,
+void	Display::addHud(std::string const hud_key, SDL_Renderer *renderer, SDL_Rect const hud_rect, SDL_Color const outline_color, SDL_Color const back_color,
 			std::function<void(Hud &)> clickFunc,std::function<void(Hud &)> wheelFunc, std::function<void(Hud &)> mouseoverFunc,
 			std::function<void(Hud &)> hudCreationFunction)
 {
 	(void)renderer;
-	this->_hud_vec.try_emplace(hud_key, hud_rect, hud_color, clickFunc, wheelFunc, mouseoverFunc, hudCreationFunction);
+	this->_hud_vec.try_emplace(hud_key, hud_rect, outline_color, back_color, clickFunc, wheelFunc, mouseoverFunc, hudCreationFunction);
 }
 
 void	Display::render(SDL_Renderer *renderer)
@@ -64,7 +57,7 @@ void	Display::generalAction(InputsState &inputs_state)
 	SDL_Point const &mouse_pos = inputs_state.mouse_pos();
 
 	auto but = std::find_if(this->_button_vec.begin(), this->_button_vec.end(),
-	[mouse_pos](auto &b){ return SDL_PointInRect(&mouse_pos, b.second.getRect()) == SDL_TRUE; });
+	[mouse_pos](auto &b){ return SDL_PointInRect(&mouse_pos, b.second.getRectP()) == SDL_TRUE; });
 	if (but != this->_button_vec.end())
 	{
 		but->second.mouseOver();
@@ -73,7 +66,7 @@ void	Display::generalAction(InputsState &inputs_state)
 	}
 
 	auto hud = std::find_if(this->_hud_vec.begin(), this->_hud_vec.end(),
-	[mouse_pos](auto &h){ return SDL_PointInRect(&mouse_pos, h.second.getRect()) == SDL_TRUE; });
+	[mouse_pos](auto &h){ return SDL_PointInRect(&mouse_pos, h.second.getRectP()) == SDL_TRUE; });
 	if (hud != this->_hud_vec.end())
 	{
 		hud->second.generalAction(inputs_state);
@@ -99,4 +92,12 @@ void	Display::unloadDisplay(void)
 std::string const Display::getName(void)
 {
 	return this->_name;
+}
+
+Hud	&Display::getHud(std::string const name)
+{
+	auto hud = this->_hud_vec.find(name);
+	if (hud == this->_hud_vec.end())
+		throw std::runtime_error("iiiiiiiiiiii");
+	return (hud->second);
 }

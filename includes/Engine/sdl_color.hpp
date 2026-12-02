@@ -1,6 +1,16 @@
 #ifndef SDL_COLOR_HPP
 # define SDL_COLOR_HPP
 
+# define GREEN_1_COLOR ((SDL_Color){235, 249, 235, 255})
+# define GREEN_2_COLOR ((SDL_Color){196, 238, 196, 255})
+# define GREEN_3_COLOR ((SDL_Color){156, 226, 156, 255})
+# define GREEN_4_COLOR ((SDL_Color){117, 215, 117, 255})
+# define GREEN_5_COLOR ((SDL_Color){77, 203, 77, 255})
+# define GREEN_6_COLOR ((SDL_Color){52, 178, 52, 255})
+# define GREEN_7_COLOR ((SDL_Color){40, 138, 40, 255})
+# define GREEN_8_COLOR ((SDL_Color){29, 99, 29, 255})
+# define GREEN_9_COLOR ((SDL_Color){17, 59, 17, 255})
+
 # define BLACK_COLOR ((SDL_Color){0, 0, 0, 255})
 # define WHITE_COLOR ((SDL_Color){255, 255, 255, 255})
 # define RED_COLOR ((SDL_Color){255, 0, 0, 255})

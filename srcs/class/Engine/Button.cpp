@@ -1,11 +1,10 @@
 #include"Engine/Button.hpp"
 
-
 Button::Button(std::string const name, SDL_Renderer *renderer,
 	std::string const button_text, SDL_Color const text_color, TTF_Font *text_font,
 	SDL_Rect const button_shape, SDL_Color const background_color,
 	std::function<void(Button &)> onclickFunc, std::function<void(Button &)> mouseoverFunc)
-	: _name(name), _background_color_set(false), _text(renderer, button_text, text_color, text_font, button_shape, 0.75),
+	: _name(name), _background_color_set(false), _text(std::make_shared<Text>(renderer, button_text, text_color, text_font, button_shape, 0.75, TEXT_POS::CENTERED)),
 	_clickFunc(onclickFunc), _mouseOverFunc(mouseoverFunc)
 {
 	this->_button_rect = { button_shape.x, button_shape.y, button_shape.w, button_shape.h };
@@ -36,7 +35,7 @@ void	Button::render(SDL_Renderer *renderer)
 	SDL_RenderFillRect(renderer, &this->_button_rect);
 		
 	// SDL_RenderSetClipRect(renderer, &this->_button_rect);
-	this->_text.render(renderer, this->_button_rect);
+	this->_text->render(renderer, this->_button_rect, TEXT_POS::CENTERED);
 	// SDL_RenderSetClipRect(renderer, NULL);
 
 	return ;
@@ -74,7 +73,12 @@ void	Button::setActionDrawColor(SDL_Color const &color)
 	this->_background_color_set = true;
 }
 
-SDL_Rect const *Button::getRect(void) const
+SDL_Rect const	*Button::getRectP(void) const
 {
 	return &this->_button_rect;
+}
+
+SDL_Rect const	&Button::getRectC(void) const
+{
+	return this->_button_rect;
 }
