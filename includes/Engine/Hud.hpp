@@ -14,7 +14,8 @@ class Hud
 		SDL_Color	_back_hud_color;
 
 		// std::unordered_map<std::string, Button>	_button_vec;
-		std::vector<Button>						_button_vec;
+		// std::vector<Button>						_button_vec;
+		std::vector<std::unique_ptr<Button>>		_button_vec;
 		std::unordered_map<int, Text>			_text_vec;
 		std::unordered_map<std::string, DynText>	_dynText_vec;
 		

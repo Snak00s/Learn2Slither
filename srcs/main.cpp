@@ -22,7 +22,7 @@ void	initEngine(Engine &engine)
 					but.setActionDrawColor(GREEN_COLOR);
 					if (input_state.left_click(false))
 					{
-						engine.setCurrentDisplay("Lobby");
+						engine.prepareDisplayChange("Lobby");
 						return ;
 					}
 				});
@@ -43,7 +43,6 @@ void	initEngine(Engine &engine)
 
 	engine.addDisplay("Lobby", GREEN_7_COLOR,
 		[&engine, screen_width, screen_height](Display &dis){
-			std::cout << "a" << std::endl;
 			dis.addButton("Back", engine.getRenderer(),
 				"Back", BLACK_COLOR, engine.getFont(),
 				{ screen_width - 200, screen_height - 90, 150, 50 },
@@ -56,11 +55,10 @@ void	initEngine(Engine &engine)
 
 					if (input_state.left_click(false))
 					{
-						engine.setCurrentDisplay("Title_screen");
+						engine.prepareDisplayChange("Title_screen");
 						return ;
 					}
 				});
-			std::cout << "b" << std::endl;
 				dis.addHud("Model_list", engine.getRenderer(),
 				{25, 100, 200, screen_height - 125}, GOLD_COLOR, GREEN_6_COLOR,
 				//click action
@@ -192,7 +190,6 @@ void	initEngine(Engine &engine)
 						}
 					};
 				});
-				std::cout << "c" << std::endl;
 				dis.addHud("Model_list_title", engine.getRenderer(),
 				{25, 76, 100, 25}, GOLD_COLOR, GREEN_6_COLOR,
 				[](Hud &hud){ (void)hud; }, [](Hud &hud){ (void)hud; }, [](Hud &hud){ (void)hud; },
@@ -201,7 +198,6 @@ void	initEngine(Engine &engine)
 					SDL_Rect const &hud_rect = hud.getRectC();
 					hud.addText(1, engine.getRenderer(), "Model_list", {0, 0, 0, 0}, engine.getFont(), hud_rect, 0.5, TEXT_POS::CENTERED);
 				});
-				std::cout << "d" << std::endl;
 				dis.addHud("Model_info", engine.getRenderer(),
 					{250, screen_height / 2 + 55, screen_width / 4, screen_height / 2 - 80}, GOLD_COLOR, GREEN_6_COLOR,
 					[](Hud &hud){(void)hud;}, [](Hud &hud){(void)hud;}, [](Hud &hud){(void)hud;},
@@ -220,7 +216,6 @@ void	initEngine(Engine &engine)
 						hud.addText(10, engine.getRenderer(), "Play_Best_Size :", {0, 0, 0, 0}, engine.getFont(), {hud_rect.x + 5, hud_rect.y + 230, 100, 100}, 0.5, TEXT_POS::TOP_LEFT);
 						hud.addText(11, engine.getRenderer(), "Play_Avg_Size :", {0, 0, 0, 0}, engine.getFont(), {hud_rect.x + 5, hud_rect.y + 255, 100, 100}, 0.5, TEXT_POS::TOP_LEFT);
 					});
-				std::cout << "e" << std::endl;
 					dis.addHud("Model_info_title", engine.getRenderer(),
 					{ 250, screen_height / 2 + 55 - 24, 100, 25 }, GOLD_COLOR, GREEN_6_COLOR,
 					[](Hud &hud){ (void)hud; }, [](Hud &hud){ (void)hud; }, [](Hud &hud){ (void)hud; },
@@ -230,7 +225,6 @@ void	initEngine(Engine &engine)
 						hud.addText(1, engine.getRenderer(), "Model_info", {0, 0, 0, 0}, engine.getFont(), hud_rect, 0.5, TEXT_POS::CENTERED);
 					});
 				
-				std::cout << "f" << std::endl;
 					dis.addHud("Training_configuration", engine.getRenderer(),
 					{250, 100, screen_width - 275, 275}, GOLD_COLOR, GREEN_6_COLOR,
 					[](Hud &hud){ (void)hud; }, [](Hud &hud){ (void)hud; }, [](Hud &hud){ (void)hud; },
@@ -290,10 +284,13 @@ void	initEngine(Engine &engine)
 											if (input_state.left_click(true))
 											{
 												SDL_Point const &mouse_pos = input_state.mouse_pos();
+												// std::cout << mouse_pos.x << ' ' << mouse_pos.y << std::endl;
 												SDL_Rect const &rect = but.getRectC();
 												if (mouse_pos.x > x_line_a.x && mouse_pos.x <= x_line_b.x)
 												{
+													std::cout << "Before : " << rect.x << std::endl;
 													but.moveToPos(mouse_pos.x - rect.w / 2, rect.y);
+													std::cout << "After : " << rect.x << std::endl;
 													int bar_pct = ((rect.x + rect.w / 2 - x_line_a.x) * 100) / (x_line_b.x - x_line_a.x);
 													int size_x = (40 * bar_pct / 100) + 10;
 													dyn.setText(std::to_string(size_x));
@@ -327,7 +324,6 @@ void	initEngine(Engine &engine)
 						hud.addDynText("Y_Line_val", engine.getRenderer(), "10", {0, 0, 0, 255}, {hud_rect.x + 185, hud_rect.y + 80}, engine.getGlyphMap(), engine.getAtlasText(), 0.5);
 					}
 				);
-				std::cout << "g" << std::endl;
 				dis.addHud("Training_configuration_title", engine.getRenderer(),
 					{ 250, 76, 200, 25 }, GOLD_COLOR, GREEN_6_COLOR,
 					[](Hud &hud){ (void)hud; }, [](Hud &hud){ (void)hud; }, [](Hud &hud){ (void)hud; },
@@ -337,7 +333,6 @@ void	initEngine(Engine &engine)
 						hud.addText(1, engine.getRenderer(), "Training_configuration", {0, 0, 0, 0}, engine.getFont(), hud_rect, 0.5, TEXT_POS::CENTERED);
 					});
 
-				std::cout << "h" << std::endl;
 					dis.addHud("Game_mode", engine.getRenderer(),
 					{250 + screen_width / 4 + 25, screen_height / 2 + 55, screen_width / 4, screen_height / 2 - 80}, GOLD_COLOR, GREEN_6_COLOR,
 					[](Hud &hud){ (void)hud; }, [](Hud &hud){ (void)hud; }, [](Hud &hud){ (void)hud; },
@@ -381,7 +376,6 @@ void	initEngine(Engine &engine)
 											std::cout << "zz" << std::endl;
 									});
 					});
-				std::cout << "i" << std::endl;
 					dis.addHud("Game_mode_title", engine.getRenderer(),
 					{250 + screen_width / 4 + 25, screen_height / 2 + 30, 110, 25 }, GOLD_COLOR, GREEN_6_COLOR,
 					[](Hud &hud){ (void)hud; }, [](Hud &hud){ (void)hud; }, [](Hud &hud){ (void)hud; },
@@ -390,7 +384,6 @@ void	initEngine(Engine &engine)
 						SDL_Rect const &hud_rect = hud.getRectC();
 						hud.addText(1, engine.getRenderer(), "Game_mode", {0, 0, 0, 0}, engine.getFont(), hud_rect, 0.5, TEXT_POS::CENTERED);
 					});
-				std::cout << "j" << std::endl;
 	});
 
 	engine.setCurrentDisplay("Title_screen");

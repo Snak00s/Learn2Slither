@@ -84,6 +84,8 @@ int		Engine::start(void)
 	this->_running = true;
 	while(this->_running == true)
 	{
+		if (this->_temp_current_display_name.empty() == false)
+			this->setCurrentDisplay(this->_temp_current_display_name);
 		this->event();
 		this->displayAction();
 		this->renderClear();
@@ -248,7 +250,15 @@ void	Engine::setCurrentDisplay(std::string const name)
 		throw Error::NotFoundedError("Engine::setCurrentDisplay : " + name);
 	this->_current_display = this->_display_vec[name];
 	this->_current_display->loadDisplay();
+	this->_temp_current_display_name.clear();
 	return ;
+}
+
+void	Engine::prepareDisplayChange(std::string const name)
+{
+	if (this->_display_vec.find(name) == this->_display_vec.end())
+		throw Error::NotFoundedError("Engine::setCurrentDisplay : " + name);
+	this->_temp_current_display_name = name;
 }
 
 std::shared_ptr<Display>	Engine::getCurrentDisplay(void) { return this->_current_display; }

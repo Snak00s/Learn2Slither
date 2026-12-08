@@ -27,6 +27,8 @@ class Engine
 
 		std::unordered_map<std::string, std::shared_ptr<Display>>	_display_vec;
 		std::shared_ptr<Display>									_current_display;
+
+		std::string													_temp_current_display_name;
 		SDL_Texture													*_loadTexture(std::string path, int &imgW, int &imgH);
 		void														_createAtlas(void);
 
@@ -58,6 +60,7 @@ class Engine
 		SDL_Texture					*getAtlasText(void);
 
 		void						setCurrentDisplay(std::string const name);
+		void						prepareDisplayChange(std::string const name);
 };
 
 #endif

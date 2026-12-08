@@ -45,20 +45,20 @@ Button	&Hud::addButton(std::string const name, SDL_Renderer *renderer,
 					SDL_Rect const button_shape, SDL_Color const background_color,
 					std::function<void(Button &)> action)
 {
-	Button &but = this->_button_vec.emplace_back(name, renderer, button_text, text_color, text_font, button_shape, background_color, action);
-	return but;
+	auto &but = this->_button_vec.emplace_back(std::make_unique<Button>(name, renderer, button_text, text_color, text_font, button_shape, background_color, action));
+	return *but;
 }
 
 Button	&Hud::getButtonByKey(std::string const text_key)
 {
 	auto ret = std::find_if(this->_button_vec.begin(), this->_button_vec.end(),
-	[&text_key](Button &but)
+	[&text_key](std::unique_ptr<Button> const &but)
 	{
-		return (but.getName() == text_key);
+		return (but->getName() == text_key);
 	});
 	if (ret == this->_button_vec.end())
 		throw HudAccessorError("Not founded : " + text_key);
-	return *ret;
+	return **ret;
 }
 
 Text	&Hud::addText(const int text_key, SDL_Renderer *renderer, std::string const button_text, SDL_Color const text_color, TTF_Font *text_font, SDL_Rect text_rect, const float scale, TEXT_POS pos_in_rect)
@@ -108,7 +108,7 @@ void	Hud::render(SDL_Renderer *renderer)
 	SDL_RenderFillRect(renderer, &this->_rect);
 	SDL_RenderSetClipRect(renderer, &this->_rect);
 	for (auto &button : this->_button_vec)
-		button.render(renderer);
+		button->render(renderer);
 	SDL_RenderSetClipRect(renderer, NULL);
 	for (auto &text : this->_text_vec)
 		text.second.render(renderer);
@@ -129,9 +129,9 @@ void	Hud::generalAction(InputsState &inputs_state)
 	uint32_t but_counter = 0;
 	for (auto &but : this->_button_vec)
 	{
-		if (SDL_PointInRect(&mouse_pos, but.getRectP()) == SDL_TRUE)
+		if (SDL_PointInRect(&mouse_pos, but->getRectP()) == SDL_TRUE)
 		{
-			but.action();
+			but->action();
 			but_counter++;
 		}
 	}
@@ -152,7 +152,7 @@ void	Hud::moveButtonsX(bool dir)
 	{
 		for (auto &but : this->_button_vec)
 		{
-			but.moveBut(this->_moveXDelta, 0);
+			but->moveBut(this->_moveXDelta, 0);
 		}
 
 	}
@@ -160,7 +160,7 @@ void	Hud::moveButtonsX(bool dir)
 	{
 		for (auto &but : this->_button_vec)
 		{
-			but.moveBut(-this->_moveXDelta, 0);
+			but->moveBut(-this->_moveXDelta, 0);
 		}
 	}
 	return ;
@@ -172,7 +172,7 @@ void	Hud::moveButtonsY(bool dir)
 	{
 		for (auto &but : this->_button_vec)
 		{
-			but.moveBut(0, -this->_moveYDelta);
+			but->moveBut(0, -this->_moveYDelta);
 		}
 		this->_moveYCount--;
 	}
@@ -180,7 +180,7 @@ void	Hud::moveButtonsY(bool dir)
 	{
 		for (auto &but : this->_button_vec)
 		{
-			but.moveBut(0, this->_moveYDelta);
+			but->moveBut(0, this->_moveYDelta);
 		}
 		this->_moveYCount++;
 	}

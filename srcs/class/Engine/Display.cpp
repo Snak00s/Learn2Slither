@@ -84,11 +84,9 @@ void	Display::generalAction(InputsState &inputs_state)
 
 void	Display::loadDisplay(void)
 {
-	std::cout << "NOT LOADED" << std::endl;
 	this->_displayCreation(*this);
 	for (auto &hud : this->_hud_vec)
 		hud.second.loadHud();
-	std::cout << "LOADED" << std::endl;
 }
 
 void	Display::unloadDisplay(void)
