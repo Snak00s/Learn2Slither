@@ -12,6 +12,8 @@ SRCS			= main.cpp	\
 					utils.cpp	\
 					class/Parser.cpp	\
 					class/Engine/Text.cpp	\
+					class/Engine/Glyph.cpp	\
+					class/Engine/DynText.cpp	\
 					class/Engine/Button.cpp	\
 					class/Engine/Hud.cpp	\
 					class/Engine/Engine.cpp	\

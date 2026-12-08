@@ -37,42 +37,66 @@ void	Hud::unloadHud(void)
 {
 	this->_button_vec.clear();
 	this->_text_vec.clear();
+	this->_dynText_vec.clear();
 }
 
-// void	Hud::addButton(std::string const name, SDL_Renderer *renderer,
-// 					std::string const button_text, SDL_Color const text_color, TTF_Font *text_font,
-// 					SDL_Rect const button_shape, SDL_Color const background_color,
-// 					std::function<void(Button &)> onclickFunc, std::function<void(Button &)> mouseoverFunc)
-// {
-// 	this->_button_vec.try_emplace(name, name, renderer, button_text, text_color, text_font, button_shape, background_color, onclickFunc, mouseoverFunc);
-// 	return ;
-// }
-
-void	Hud::addButton(std::string const name, SDL_Renderer *renderer,
+Button	&Hud::addButton(std::string const name, SDL_Renderer *renderer,
 					std::string const button_text, SDL_Color const text_color, TTF_Font *text_font,
 					SDL_Rect const button_shape, SDL_Color const background_color,
-					std::function<void(Button &)> onclickFunc, std::function<void(Button &)> mouseoverFunc)
+					std::function<void(Button &)> action)
 {
-	this->_button_vec.emplace_back(name, renderer, button_text, text_color, text_font, button_shape, background_color, onclickFunc, mouseoverFunc);
-	return ;
+	Button &but = this->_button_vec.emplace_back(name, renderer, button_text, text_color, text_font, button_shape, background_color, action);
+	return but;
 }
 
-void	Hud::addText(const int text_key, SDL_Renderer *renderer, std::string const button_text, SDL_Color const text_color, TTF_Font *text_font, SDL_Rect text_rect, const float scale, TEXT_POS pos_in_rect)
+Button	&Hud::getButtonByKey(std::string const text_key)
 {
-	this->_text_vec.try_emplace(text_key, renderer, button_text, text_color, text_font, text_rect, scale, pos_in_rect);
-	return ;
+	auto ret = std::find_if(this->_button_vec.begin(), this->_button_vec.end(),
+	[&text_key](Button &but)
+	{
+		return (but.getName() == text_key);
+	});
+	if (ret == this->_button_vec.end())
+		throw HudAccessorError("Not founded : " + text_key);
+	return *ret;
+}
+
+Text	&Hud::addText(const int text_key, SDL_Renderer *renderer, std::string const button_text, SDL_Color const text_color, TTF_Font *text_font, SDL_Rect text_rect, const float scale, TEXT_POS pos_in_rect)
+{
+	auto text = this->_text_vec.try_emplace(text_key, renderer, button_text, text_color, text_font, text_rect, scale, pos_in_rect);
+	if (text.second == false)
+		throw Error::CreationError("Hud::addText, key was " + std::to_string(text_key));
+	return text.first->second;
 }
 
 void	Hud::delText(const int text_key)
 {
 	this->_text_vec.erase(text_key);
 }
+
+DynText	&Hud::addDynText(std::string const key, SDL_Renderer *renderer, std::string const text, SDL_Color const text_color, SDL_Point const pos, std::unordered_map<uint8_t, Glyph> const &glyph_map, SDL_Texture *atlas_text, float scale)
+{
+	(void)renderer;
+	auto dynText = this->_dynText_vec.try_emplace(key, text, pos, text_color, glyph_map, atlas_text, scale);
+	if (dynText.second == false)
+		throw Error::CreationError("Hud::addDynText, key was " + key);
+	return dynText.first->second;
+}
+
 Text const	&Hud::getTextByKey(const int text_key)
 {
 	auto text = this->_text_vec.find(text_key);
 	if (text == this->_text_vec.end())
 		throw HudAccessorError("Not founded : " + std::to_string(text_key));
 	return text->second;
+}
+
+DynText	&Hud::getDynTextByKey(std::string const key)
+{
+	auto dynText = this->_dynText_vec.find(key);
+	if (dynText == this->_dynText_vec.end())
+		throw HudAccessorError("Not founded : " + key);
+	return dynText->second;
 }
 
 void	Hud::render(SDL_Renderer *renderer)
@@ -88,6 +112,8 @@ void	Hud::render(SDL_Renderer *renderer)
 	SDL_RenderSetClipRect(renderer, NULL);
 	for (auto &text : this->_text_vec)
 		text.second.render(renderer);
+	for (auto &dynText : this->_dynText_vec)
+		dynText.second.render(renderer);
 
 	SDL_SetRenderDrawColor(renderer, this->_outline_hud_color.r,
 									this->_outline_hud_color.g,
@@ -100,15 +126,16 @@ void	Hud::render(SDL_Renderer *renderer)
 void	Hud::generalAction(InputsState &inputs_state)
 {
 	SDL_Point const &mouse_pos = inputs_state.mouse_pos();
-	auto but = std::find_if(this->_button_vec.begin(), this->_button_vec.end(),
-		[mouse_pos](auto &b){ return SDL_PointInRect(&mouse_pos, b.getRectP()) == SDL_TRUE; });
-	if (but != this->_button_vec.end())
+	uint32_t but_counter = 0;
+	for (auto &but : this->_button_vec)
 	{
-		but->mouseOver();
-		if (inputs_state.left_click(false))
-			but->click();
+		if (SDL_PointInRect(&mouse_pos, but.getRectP()) == SDL_TRUE)
+		{
+			but.action();
+			but_counter++;
+		}
 	}
-	else
+	if (!but_counter)
 	{
 		if (inputs_state.left_click(false))
 		{

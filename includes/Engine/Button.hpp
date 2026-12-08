@@ -17,18 +17,17 @@ class Button
 
 		std::shared_ptr<Text>		_text;
 
-		std::function<void(Button &)>	_clickFunc;
-		std::function<void(Button &)>	_mouseOverFunc;
+		std::function<void(Button &)>	_action;
 
 	public:
 		Button(std::string const name, SDL_Renderer *renderer,
 			std::string const button_text, SDL_Color const text_color, TTF_Font *text_font,
-			SDL_Rect const button_shape, SDL_Color const background_color, std::function<void(Button &)> onclickFunc, std::function<void(Button &)> mouseoverFunc);
+			SDL_Rect const button_shape, SDL_Color const background_color, std::function<void(Button &)> action);
 		~Button();
 
 		void	render(SDL_Renderer *renderer);
-		void	click(void);
-		void	mouseOver(void);
+
+		void	action(void);
 
 		void	moveToPos(const int x, const int y);
 		void	moveBut(const int move_x, const int move_y);
@@ -37,6 +36,7 @@ class Button
 
 		SDL_Rect const	*getRectP(void) const;
 		SDL_Rect const	&getRectC(void) const;
+		std::string const	&getName(void) const;
 };
 
 #endif

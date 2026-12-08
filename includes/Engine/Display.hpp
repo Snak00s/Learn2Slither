@@ -27,14 +27,14 @@ class Display
 
 
 		void	render(SDL_Renderer *renderer);
-		void	addButton(std::string const name, SDL_Renderer *renderer,
+		Button	&addButton(std::string const name, SDL_Renderer *renderer,
 							std::string const button_text, SDL_Color const text_color, TTF_Font *text_font,
 							SDL_Rect const button_shape, SDL_Color const background_color,
-							std::function<void(Button &)> onclickFunc, std::function<void(Button &)> mouseoverFunc);
+							std::function<void(Button &)> action);
 
-		void	addText(const int text_key, SDL_Renderer *renderer, std::string const button_text, SDL_Color const text_color, TTF_Font *text_font, SDL_Rect text_rect, const float scale, TEXT_POS pos_in_rect);
+		Text	&addText(const int text_key, SDL_Renderer *renderer, std::string const button_text, SDL_Color const text_color, TTF_Font *text_font, SDL_Rect text_rect, const float scale, TEXT_POS pos_in_rect);
 
-		void	addHud(std::string const hud_key, SDL_Renderer *renderer, SDL_Rect const hud_rect, SDL_Color const outline_color, SDL_Color const back_color,
+		Hud		&addHud(std::string const hud_key, SDL_Renderer *renderer, SDL_Rect const hud_rect, SDL_Color const outline_color, SDL_Color const back_color,
 			std::function<void(Hud &)> clickFunc,std::function<void(Hud &)> wheelFunc, std::function<void(Hud &)> mouseoverFunc,
 			std::function<void(Hud &)> hudCreationFunction);
 

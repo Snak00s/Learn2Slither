@@ -1,11 +1,11 @@
 #include"Engine/Button.hpp"
 
 Button::Button(std::string const name, SDL_Renderer *renderer,
-	std::string const button_text, SDL_Color const text_color, TTF_Font *text_font,
-	SDL_Rect const button_shape, SDL_Color const background_color,
-	std::function<void(Button &)> onclickFunc, std::function<void(Button &)> mouseoverFunc)
+			std::string const button_text, SDL_Color const text_color, TTF_Font *text_font,
+			SDL_Rect const button_shape, SDL_Color const background_color,
+			std::function<void(Button &)> action)
 	: _name(name), _background_color_set(false), _text(std::make_shared<Text>(renderer, button_text, text_color, text_font, button_shape, 0.75, TEXT_POS::CENTERED)),
-	_clickFunc(onclickFunc), _mouseOverFunc(mouseoverFunc)
+	_action(action)
 {
 	this->_button_rect = { button_shape.x, button_shape.y, button_shape.w, button_shape.h };
 
@@ -41,14 +41,19 @@ void	Button::render(SDL_Renderer *renderer)
 	return ;
 }
 
-void	Button::click(void)
-{
-	this->_clickFunc(*this);
-}
+// void	Button::click(void)
+// {
+// 	this->_clickFunc(*this);
+// }
 
-void	Button::mouseOver(void)
+// void	Button::mouseOver(void)
+// {
+// 	this->_mouseOverFunc(*this);
+// }
+
+void	Button::action(void)
 {
-	this->_mouseOverFunc(*this);
+	this->_action(*this);
 }
 
 void	Button::moveToPos(const int x, const int y)
@@ -81,4 +86,9 @@ SDL_Rect const	*Button::getRectP(void) const
 SDL_Rect const	&Button::getRectC(void) const
 {
 	return this->_button_rect;
+}
+
+std::string const	&Button::getName(void) const
+{
+	return this->_name;
 }

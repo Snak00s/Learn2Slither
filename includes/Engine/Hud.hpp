@@ -3,6 +3,7 @@
 
 #include "header.hpp"
 #include "Button.hpp"
+#include "DynText.hpp"
 #include "InputsState.hpp"
 
 class Hud
@@ -15,6 +16,7 @@ class Hud
 		// std::unordered_map<std::string, Button>	_button_vec;
 		std::vector<Button>						_button_vec;
 		std::unordered_map<int, Text>			_text_vec;
+		std::unordered_map<std::string, DynText>	_dynText_vec;
 		
 		std::function<void(Hud &)>	_hudCreation;
 
@@ -35,15 +37,22 @@ class Hud
 		void	loadHud(void);
 		void	unloadHud(void);
 
-		void	addButton(std::string const name, SDL_Renderer *renderer,
+		Button	&addButton(std::string const name, SDL_Renderer *renderer,
 							std::string const button_text, SDL_Color const text_color, TTF_Font *text_font,
 							SDL_Rect const button_shape, SDL_Color const background_color,
-							std::function<void(Button &)> onclickFunc, std::function<void(Button &)> mouseoverFunc);
+							std::function<void(Button &)> action);
 		void	delButton(std::string const name);
+		Button	&getButtonByKey(std::string const text_key);
 
-		void	addText(const int text_key, SDL_Renderer *renderer, std::string const button_text, SDL_Color const text_color, TTF_Font *text_font, SDL_Rect text_rect, const float scale, TEXT_POS pos_in_rect);
-		void	delText(const int text_key);
+		Text		&addText(const int text_key, SDL_Renderer *renderer, std::string const button_text, SDL_Color const text_color, TTF_Font *text_font, SDL_Rect text_rect, const float scale, TEXT_POS pos_in_rect);
+		void		delText(const int text_key);
 		Text const	&getTextByKey(const int text_key);
+
+		DynText	&addDynText(std::string const key, SDL_Renderer *renderer, std::string const text, SDL_Color const text_color, SDL_Point const pos, std::unordered_map<uint8_t, Glyph> const &glyph_map, SDL_Texture *atlas_text, float scale);
+		DynText	&getDynTextByKey(std::string const key);
+
+		// Line	&addLine(std::string const name, SDL_Point const a, SDL_Point const b, SDL_Color const line_color);
+
 
 		void	render(SDL_Renderer *renderer);
 		void	generalAction(InputsState &input_state);

@@ -70,8 +70,13 @@ Engine::Engine(void) : _running(false), _mouse_state({0, 0}), _display_vec({{"De
 	this->_font = TTF_OpenFont("ttf_font/04B_03__.TTF", 32);
 	if (this->_font == NULL) {
 		std::cerr << "TTF_Font :" << TTF_GetError() << std::endl;
+		TTF_Quit();
+		SDL_DestroyRenderer(this->_renderer);
+		SDL_DestroyWindow(this->_win);
+		SDL_Quit();
 		throw std::runtime_error("");
 	}
+	this->_createAtlas();
 }
 
 int		Engine::start(void)
@@ -90,6 +95,53 @@ int		Engine::start(void)
 void	Engine::quit(void)
 {
 	this->_running = false;
+}
+
+void	Engine::_createAtlas(void)
+{
+	TTF_Font *font = this->_font;
+	SDL_Surface *surf = SDL_CreateRGBSurfaceWithFormat(0, 512, 512, 32, SDL_PIXELFORMAT_RGBA32);
+	if (!surf)
+		throw Error::CreationError("SDL_Surface : \'surf\'");
+	(void)surf;
+
+	int x = 0;
+	int y = 0;
+	int height = 0;
+
+	for (int c = 32; c < 127; c++)
+	{
+		SDL_Surface *c_surf = TTF_RenderGlyph_Blended(font, c, WHITE_COLOR);
+		if (!c_surf)
+			throw Error::CreationError("SDL_Surface : \'c_surf\'" + c);
+		if (x + c_surf->w > surf->w)
+		{
+			x = 0;
+			y += height + 1;
+			height = 0;
+		}
+
+		SDL_SetSurfaceBlendMode(c_surf, SDL_BLENDMODE_NONE);
+		SDL_Rect dst = {x, y, c_surf->w, c_surf->h};
+		SDL_BlitSurface(c_surf, NULL, surf, &dst);
+
+		int advance;
+        TTF_GlyphMetrics(font, c, NULL, NULL, NULL, NULL, &advance);
+		this->_glyph_map.try_emplace((uint8_t)c, dst, advance);
+
+		if (c_surf->h > height)
+			height = c_surf->h;
+
+
+		x += c_surf->w + 1;
+		SDL_FreeSurface(c_surf);
+	}
+	this->_atlas_texture = SDL_CreateTextureFromSurface(this->_renderer, surf);
+	if (!this->_atlas_texture)
+		throw Error::CreationError("SDL_Texture : \'_atlas_texture\'");
+	SDL_FreeSurface(surf);
+
+	return ;
 }
 
 SDL_Texture	*Engine::_loadTexture(std::string path, int &imgW, int &imgH)
@@ -122,6 +174,8 @@ SDL_Texture	*Engine::_loadTexture(std::string path, int &imgW, int &imgH)
 
 Engine::~Engine()
 {
+	SDL_DestroyTexture(this->_atlas_texture);
+	TTF_CloseFont(this->_font);
 	TTF_Quit();
 	SDL_DestroyRenderer(this->_renderer);
 	SDL_DestroyWindow(this->_win);
@@ -133,7 +187,7 @@ std::shared_ptr<Display>	Engine::addDisplay(std::string const name, SDL_Color co
 {
 	auto new_display_pair = this->_display_vec.try_emplace(name, std::make_shared<Display>(name, background_color, displayCreationFunction));
 	if (new_display_pair.second == false)
-		throw DisplayCreationError(name);
+		throw Error::CreationError(name);
 	return (new_display_pair.first->second);
 }
 
@@ -191,7 +245,7 @@ void	Engine::setCurrentDisplay(std::string const name)
 {
 	this->_current_display->unloadDisplay();
 	if (this->_display_vec.find(name) == this->_display_vec.end())
-		throw DisplayNotFoundedError(name);
+		throw Error::NotFoundedError("Engine::setCurrentDisplay : " + name);
 	this->_current_display = this->_display_vec[name];
 	this->_current_display->loadDisplay();
 	return ;
@@ -209,4 +263,14 @@ TTF_Font		*Engine::getFont(void) { return this->_font; }
 InputsState const			&Engine::getInputState(void) const
 {
 	return this->_inputs_state;
+}
+
+std::unordered_map<uint8_t, Glyph> const	&Engine::getGlyphMap(void) const
+{
+	return this->_glyph_map;
+}
+
+SDL_Texture	*Engine::getAtlasText(void)
+{
+	return this->_atlas_texture;
 }

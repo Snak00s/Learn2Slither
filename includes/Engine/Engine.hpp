@@ -13,6 +13,10 @@ class Engine
 		SDL_Event													_event;
 		SDL_DisplayMode												_display_config;
 		TTF_Font													*_font;
+
+		SDL_Texture													*_atlas_texture;
+		std::unordered_map<uint8_t, Glyph>							_glyph_map;
+
 		bool														_running;
 
 		SDL_Point													_mouse_state;
@@ -24,6 +28,7 @@ class Engine
 		std::unordered_map<std::string, std::shared_ptr<Display>>	_display_vec;
 		std::shared_ptr<Display>									_current_display;
 		SDL_Texture													*_loadTexture(std::string path, int &imgW, int &imgH);
+		void														_createAtlas(void);
 
 	public:
 		Engine(void);
@@ -49,28 +54,10 @@ class Engine
 		TTF_Font					*getFont(void);
 
 		InputsState const			&getInputState(void) const;
+		std::unordered_map<uint8_t, Glyph> const	&getGlyphMap(void) const;
+		SDL_Texture					*getAtlasText(void);
 
 		void						setCurrentDisplay(std::string const name);
-
-		class DisplayCreationError : public std::exception
-		{
-		protected:
-			std::string _error;
-		public:
-			DisplayCreationError(std::string name) { this->_error = "Error : DisplayCreationError \'" + name + "\'."; };
-			~DisplayCreationError() = default;
-			virtual const char *what() const throw() { return (this->_error.c_str()); }
-		};
-
-		class DisplayNotFoundedError : public std::exception
-		{
-		protected:
-			std::string _error;
-		public:
-			DisplayNotFoundedError(std::string name) { this->_error = "Error : DisplayNotFoundedError \'" + name + "\'."; };
-			~DisplayNotFoundedError() = default;
-			virtual const char *what() const throw() { return (this->_error.c_str()); }
-		};
 };
 
 #endif

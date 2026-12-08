@@ -2,6 +2,7 @@
 # define HEADER_HPP
 
 #include "main.hpp"
+#include "Error.hpp"
 
 enum class TEXT_POS {
 	TOP_LEFT,
