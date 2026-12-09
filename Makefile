@@ -15,6 +15,7 @@ SRCS			= main.cpp	\
 					class/Engine/Glyph.cpp	\
 					class/Engine/DynText.cpp	\
 					class/Engine/Button.cpp	\
+					class/Engine/Slider.cpp	\
 					class/Engine/Hud.cpp	\
 					class/Engine/Engine.cpp	\
 					class/Engine/Display.cpp	\

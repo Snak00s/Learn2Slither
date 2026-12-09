@@ -6,6 +6,11 @@ Agent::Agent(uint32_t starting_state, double learning_rate, double discount_fact
 	return ;
 }
 
+Agent::Agent(double learning_rate, double discount_factor, double greed_factor) : _learning_rate(learning_rate), _discount_factor(discount_factor), _greed_factor(greed_factor),  _actual_state(0)
+{
+	return ;
+}
+
 Agent::~Agent(void)
 {
 	return ;
@@ -186,6 +191,11 @@ void	Agent::loadModel(std::string model_filename)
 	return ;
 }
 
+void	Agent::emplaceState(uint32_t state)
+{
+	this->_q_table.emplace(state, std::vector<double>(3, 0));
+}
+
 std::unordered_map<uint32_t, std::vector<double>> const	&Agent::getQTable(void) const
 {
 	return this->_q_table;
@@ -196,6 +206,16 @@ double	Agent::getGreedFactor(void)
 	return this->_greed_factor;
 }
 
+double	Agent::getLearningRate(void)
+{
+	return this->_learning_rate;
+}
+
+double	Agent::getDiscountFactor(void)
+{
+	return this->_discount_factor;
+}
+
 void	Agent::setGreedFactor(double val)
 {
 	this->_greed_factor = val;
@@ -204,4 +224,14 @@ void	Agent::setGreedFactor(double val)
 void	Agent::setActualState(uint32_t state)
 {
 	this->_actual_state = state;
+}
+
+void	Agent::setLearningRate(double val)
+{
+	this->_learning_rate = val;
+}
+
+void	Agent::setDiscountFactor(double val)
+{
+	this->_discount_factor = val;
 }

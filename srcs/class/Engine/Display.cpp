@@ -17,10 +17,10 @@ Display::~Display()
 
 Button	&Display::addButton(std::string const name, SDL_Renderer *renderer,
 	std::string const button_text, SDL_Color const text_color, TTF_Font *text_font,
-	SDL_Rect const button_shape, SDL_Color const background_color,
+	SDL_Rect const button_shape, SDL_Color const background_color, SDL_Color const outline_color,
 	std::function<void(Button &)> action)
 {
-	auto but = this->_button_vec.try_emplace(name, name, renderer, button_text, text_color, text_font, button_shape, background_color, action);
+	auto but = this->_button_vec.try_emplace(name, name, renderer, button_text, text_color, text_font, button_shape, background_color, outline_color, action);
 
 	if (but.second == false)
 		throw Error::CreationError("Display::addButton, key was" + name);
@@ -56,10 +56,7 @@ void	Display::render(SDL_Renderer *renderer)
 		text.second.render(renderer);
 	for (auto &hud : this->_hud_vec)
 		hud.second.render(renderer);
-	SDL_SetRenderDrawColor(renderer, this->_background_color.r,
-									this->_background_color.g,
-									this->_background_color.b,
-									this->_background_color.a);
+	SDL_SetRenderDrawColor(renderer, SDL_Color_to_RGBA(this->_background_color));
 	SDL_RenderPresent(renderer);
 }
 

@@ -13,6 +13,8 @@ class Button
 
 		SDL_Color				_background_color_base;
 		SDL_Color				_background_draw_color;
+
+		SDL_Color				_outline_color;
 		bool					_background_color_set;
 
 		std::shared_ptr<Text>		_text;
@@ -22,7 +24,8 @@ class Button
 	public:
 		Button(std::string const name, SDL_Renderer *renderer,
 			std::string const button_text, SDL_Color const text_color, TTF_Font *text_font,
-			SDL_Rect const button_shape, SDL_Color const background_color, std::function<void(Button &)> action);
+			SDL_Rect const button_shape, SDL_Color const background_color, SDL_Color const outline_color, std::function<void(Button &)> action);
+		Button(std::string const name, SDL_Rect const button_shape, SDL_Color const background_color, SDL_Color const outline_color, std::function<void(Button &)> action);
 		~Button();
 
 		void	render(SDL_Renderer *renderer);

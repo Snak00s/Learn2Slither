@@ -6,8 +6,8 @@
 class Agent
 {
 	private:
-		const double										_learning_rate;
-		const double										_discount_factor;
+		double												_learning_rate;
+		double												_discount_factor;
 		double												_greed_factor;
 		std::unordered_map<uint32_t, std::vector<double>>	_q_table;
 		uint32_t											_actual_state;
@@ -19,6 +19,7 @@ class Agent
 
 	public:
 		Agent(uint32_t starting_state, double learning_rate, double discount_factor, double greed_factor);
+		Agent(double learning_rate, double discount_factor, double greed_factor);
 		~Agent();
 
 		AgentAction	takeAction(void);
@@ -26,11 +27,17 @@ class Agent
 		void		saveModel(std::string filename);
 		void		loadModel(std::string model_filename);
 
+		void													emplaceState(uint32_t state);
+
 		std::unordered_map<uint32_t, std::vector<double>> const	&getQTable(void) const;
 		double													getGreedFactor(void);
+		double													getLearningRate(void);
+		double													getDiscountFactor(void);
 		
 		void													setGreedFactor(double val);
 		void													setActualState(uint32_t state);
+		void													setLearningRate(double val);
+		void													setDiscountFactor(double val);
 
 
 		class LineErrorException : public std::exception

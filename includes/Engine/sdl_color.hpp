@@ -1,6 +1,8 @@
 #ifndef SDL_COLOR_HPP
 # define SDL_COLOR_HPP
 
+# define SDL_Color_to_RGBA(SDL_Color) (SDL_Color).r, (SDL_Color).g, (SDL_Color).b, (SDL_Color).a
+
 # define GREEN_1_COLOR ((SDL_Color){235, 249, 235, 255})
 # define GREEN_2_COLOR ((SDL_Color){196, 238, 196, 255})
 # define GREEN_3_COLOR ((SDL_Color){156, 226, 156, 255})

@@ -29,7 +29,7 @@ class Display
 		void	render(SDL_Renderer *renderer);
 		Button	&addButton(std::string const name, SDL_Renderer *renderer,
 							std::string const button_text, SDL_Color const text_color, TTF_Font *text_font,
-							SDL_Rect const button_shape, SDL_Color const background_color,
+							SDL_Rect const button_shape, SDL_Color const background_color, SDL_Color const outline_color,
 							std::function<void(Button &)> action);
 
 		Text	&addText(const int text_key, SDL_Renderer *renderer, std::string const button_text, SDL_Color const text_color, TTF_Font *text_font, SDL_Rect text_rect, const float scale, TEXT_POS pos_in_rect);

@@ -2,7 +2,7 @@
 # define HUD_HPP
 
 #include "header.hpp"
-#include "Button.hpp"
+#include "Slider.hpp"
 #include "DynText.hpp"
 #include "InputsState.hpp"
 
@@ -16,8 +16,9 @@ class Hud
 		// std::unordered_map<std::string, Button>	_button_vec;
 		// std::vector<Button>						_button_vec;
 		std::vector<std::unique_ptr<Button>>		_button_vec;
-		std::unordered_map<int, Text>			_text_vec;
+		std::unordered_map<int, Text>				_text_vec;
 		std::unordered_map<std::string, DynText>	_dynText_vec;
+		std::unordered_map<std::string, Slider>		_slider_map;
 		
 		std::function<void(Hud &)>	_hudCreation;
 
@@ -40,10 +41,18 @@ class Hud
 
 		Button	&addButton(std::string const name, SDL_Renderer *renderer,
 							std::string const button_text, SDL_Color const text_color, TTF_Font *text_font,
-							SDL_Rect const button_shape, SDL_Color const background_color,
+							SDL_Rect const button_shape, SDL_Color const background_color, SDL_Color const outline_color,
+							std::function<void(Button &)> action);
+
+		Button	&addButton(std::string const name,
+							SDL_Rect const button_shape, SDL_Color const background_color, SDL_Color const outline_color,
 							std::function<void(Button &)> action);
 		void	delButton(std::string const name);
 		Button	&getButtonByKey(std::string const text_key);
+
+		Slider	&addSlider(std::string key, SDL_Color const outline_color, SDL_Color const back_color, SDL_Rect line_rect, std::string const but_name,
+							int but_width, int but_height, SDL_Color const but_background_color, SDL_Color const but_outline_color,
+							std::function<void(Slider &)> slider_action, std::function<void(Button &)> but_action);
 
 		Text		&addText(const int text_key, SDL_Renderer *renderer, std::string const button_text, SDL_Color const text_color, TTF_Font *text_font, SDL_Rect text_rect, const float scale, TEXT_POS pos_in_rect);
 		void		delText(const int text_key);
