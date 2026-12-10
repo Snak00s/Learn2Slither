@@ -1,8 +1,7 @@
 #include"Engine/Hud.hpp"
 
 Hud::Hud(SDL_Rect const rect, SDL_Color const outline_color, SDL_Color const back_color,
-	std::function<void(Hud &)> clickFunc, std::function<void(Hud &)> wheelFunc, std::function<void(Hud &)> mouseover_func,
-	std::function<void(Hud &)> hudCreationFunction) : _hudCreation(hudCreationFunction), _onClick(clickFunc), _onWheel(wheelFunc), _onMouseOver(mouseover_func),
+	std::function<void(Hud &)> hudCreationFunction) : _hudCreation(hudCreationFunction),
 	_moveXDelta(0), _moveYDelta(0), _moveXCount(0), _moveYCount(0)
 {
 	this->_rect.x = rect.x;
@@ -136,32 +135,23 @@ void	Hud::render(SDL_Renderer *renderer)
 void	Hud::generalAction(InputsState &inputs_state)
 {
 	SDL_Point const &mouse_pos = inputs_state.mouse_pos();
-	uint32_t but_counter = 0;
 	for (auto &but : this->_button_vec)
 	{
 		if (but->pointInButton(mouse_pos) == SDL_TRUE)
-		{
 			but->action();
-			but_counter++;
-		}
 	}
 	for (auto &slid : this->_slider_map)
 	{
 		if (slid.second.pointInSlider(mouse_pos) == SDL_TRUE)
-		{
 			slid.second.action(inputs_state);
-			but_counter++;
-		}
 	}
-	if (!but_counter)
-	{
-		if (inputs_state.left_click(false))
-		{
-			this->click();
-		}
-	}
-	this->wheel();
-	this->mouseOver();
+	this->action();
+}
+
+void	Hud::action(void)
+{
+	if (this->_hudAction)
+		this->_hudAction(*this);
 }
 
 void	Hud::moveButtonsX(bool dir)
@@ -206,20 +196,20 @@ void	Hud::moveButtonsY(bool dir)
 	return ;
 }
 
-void	Hud::click(void)
-{
-	this->_onClick(*this);
-}
+// void	Hud::click(void)
+// {
+// 	this->_onClick(*this);
+// }
 
-void	Hud::wheel(void)
-{
-	this->_onWheel(*this);
-}
+// void	Hud::wheel(void)
+// {
+// 	this->_onWheel(*this);
+// }
 
-void	Hud::mouseOver(void)
-{
-	this->_onMouseOver(*this);
-}
+// void	Hud::mouseOver(void)
+// {
+// 	this->_onMouseOver(*this);
+// }
 
 SDL_Rect const	&Hud::getRectC(void) const
 {
@@ -233,4 +223,9 @@ void	Hud::setScrollDeltaY(uint32_t deltaY)
 void	Hud::setScrollDeltaX(uint32_t deltaX)
 {
 	this->_moveXDelta = deltaX;
+}
+
+void	Hud::setAction(std::function<void(Hud &)> action)
+{
+	this->_hudAction = action;
 }

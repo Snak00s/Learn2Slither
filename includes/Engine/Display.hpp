@@ -33,9 +33,7 @@ class Display
 
 		Text	&addText(const int text_key, SDL_Renderer *renderer, std::string const button_text, SDL_Color const text_color, TTF_Font *text_font, SDL_Rect text_rect, const float scale, TEXT_POS pos_in_rect);
 
-		Hud		&addHud(std::string const hud_key, SDL_Renderer *renderer, SDL_Rect const hud_rect, SDL_Color const outline_color, SDL_Color const back_color,
-			std::function<void(Hud &)> clickFunc,std::function<void(Hud &)> wheelFunc, std::function<void(Hud &)> mouseoverFunc,
-			std::function<void(Hud &)> hudCreationFunction);
+		Hud		&addHud(std::string const hud_key, SDL_Renderer *renderer, SDL_Rect const hud_rect, SDL_Color const outline_color, SDL_Color const back_color, std::function<void(Hud &)> hudCreationFunction);
 
 		void	generalAction(InputsState &inputs_state);
 		void	loadDisplay(void);

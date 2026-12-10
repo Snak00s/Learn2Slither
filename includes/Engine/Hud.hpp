@@ -20,9 +20,11 @@ class Hud
 		
 		std::function<void(Hud &)>	_hudCreation;
 
-		std::function<void(Hud &)>	_onClick;
-		std::function<void(Hud &)>	_onWheel;
-		std::function<void(Hud &)>	_onMouseOver;
+		std::function<void(Hud &)> _hudAction;
+
+		// std::function<void(Hud &)>	_onClick;
+		// std::function<void(Hud &)>	_onWheel;
+		// std::function<void(Hud &)>	_onMouseOver;
 
 		uint32_t					_moveXDelta;
 		uint32_t					_moveYDelta;
@@ -31,7 +33,7 @@ class Hud
 		int							_moveYCount;
 
 	public:
-		Hud(SDL_Rect const rect, SDL_Color const outline_color, SDL_Color const back_color, std::function<void(Hud &)> clickFunc, std::function<void(Hud &)> wheelFunc, std::function<void(Hud &)> mouseover_func, std::function<void(Hud &)> hudCreationFunction);
+		Hud(SDL_Rect const rect, SDL_Color const outline_color, SDL_Color const back_color, std::function<void(Hud &)> hudCreationFunction);
 		~Hud();
 
 		void	loadHud(void);
@@ -40,8 +42,8 @@ class Hud
 		Button	&addButton(std::string const name, SDL_Renderer *renderer,
 							std::string const button_text, SDL_Color const text_color, TTF_Font *text_font,
 							SDL_Rect const button_shape, SDL_Color const background_color, SDL_Color const outline_color);
-		Button	&addButton(std::string const name,
-							SDL_Rect const button_shape, SDL_Color const background_color, SDL_Color const outline_color);
+		Button	&addButton(std::string const name, SDL_Rect const button_shape, SDL_Color const background_color, SDL_Color const outline_color);
+
 		Slider	&addSlider(std::string key, SDL_Color const outline_color, SDL_Color const back_color, SDL_Rect line_rect, std::string const but_name,
 							int but_width, int but_height, SDL_Color const but_background_color, SDL_Color const but_outline_color);
 		Text	&addText(const int text_key, SDL_Renderer *renderer, std::string const button_text, SDL_Color const text_color, TTF_Font *text_font, SDL_Rect text_rect, const float scale, TEXT_POS pos_in_rect);
@@ -50,13 +52,10 @@ class Hud
 
 		void	render(SDL_Renderer *renderer);
 		void	generalAction(InputsState &input_state);
+		void	action(void);
 
 		void	moveButtonsX(bool dir);
 		void	moveButtonsY(bool dir);
-
-		void	click(void);
-		void	wheel(void);
-		void	mouseOver(void);
 
 		Button		&getButtonByKey(std::string const text_key);
 		Text const	&getTextByKey(const int text_key);
@@ -66,6 +65,7 @@ class Hud
 
 		void			setScrollDeltaY(uint32_t deltaY);
 		void			setScrollDeltaX(uint32_t deltaX);
+		void			setAction(std::function<void(Hud &)> action);
 };
 
 #endif

@@ -36,11 +36,10 @@ Text	&Display::addText(const int text_key, SDL_Renderer *renderer, std::string c
 }
 
 Hud		&Display::addHud(std::string const hud_key, SDL_Renderer *renderer, SDL_Rect const hud_rect, SDL_Color const outline_color, SDL_Color const back_color,
-			std::function<void(Hud &)> clickFunc,std::function<void(Hud &)> wheelFunc, std::function<void(Hud &)> mouseoverFunc,
 			std::function<void(Hud &)> hudCreationFunction)
 {
 	(void)renderer;
-	auto hud = this->_hud_vec.try_emplace(hud_key, hud_rect, outline_color, back_color, clickFunc, wheelFunc, mouseoverFunc, hudCreationFunction);
+	auto hud = this->_hud_vec.try_emplace(hud_key, hud_rect, outline_color, back_color, hudCreationFunction);
 
 	if (hud.second == false)
 		throw Error::CreationError("Display::addHud, key was " + hud_key);

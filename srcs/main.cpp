@@ -67,41 +67,35 @@ void	initEngine(Engine &engine)
 				});
 			dis.addHud("Model_list", engine.getRenderer(),
 				{25, 100, 200, screen_height - 125}, GOLD_COLOR, GREEN_6_COLOR,
-				//click action
 				[&engine](Hud &hud)
 				{
-					Hud &mod_info = engine.getCurrentDisplay()->getHud("Model_info");
+					hud.setAction(
+						[&engine](Hud &hud)
+						{
+							InputsState const &input_state = engine.getInputState();
+							if (input_state.left_click(false))
+							{
+								Hud &mod_info = engine.getCurrentDisplay()->getHud("Model_info");
 
-					mod_info.delText(12);
-					mod_info.delText(13);
-					mod_info.delText(14);
-					mod_info.delText(15);
-					mod_info.delText(16);
-					mod_info.delText(17);
-					mod_info.delText(18);
-					mod_info.delText(19);
-					mod_info.delText(20);
-					mod_info.delText(21);
-					mod_info.delText(22);
-					(void)hud;
-				},
-				//wheelmove action
-				[&engine](Hud &hud)
-				{
-					(void)hud;
-					if (engine.getInputState().mouse_wheel_up())
-						hud.moveButtonsY(true);
-					if (engine.getInputState().mouse_wheel_down())
-						hud.moveButtonsY(false);
-				},
-				//mouseover action
-				[](Hud &hud)
-				{
-					(void)hud;
-					// std::cout << "over" << std::endl;
-				},
-				[&engine](Hud &hud)
-				{
+								mod_info.delText(12);
+								mod_info.delText(13);
+								mod_info.delText(14);
+								mod_info.delText(15);
+								mod_info.delText(16);
+								mod_info.delText(17);
+								mod_info.delText(18);
+								mod_info.delText(19);
+								mod_info.delText(20);
+								mod_info.delText(21);
+								mod_info.delText(22);
+							}
+							if (input_state.mouse_wheel_up())
+								hud.moveButtonsY(true);
+							if (input_state.mouse_wheel_down())
+								hud.moveButtonsY(false);
+						}
+
+					);
 					hud.setScrollDeltaY(10);
 
 					SDL_Rect const &hud_rect = hud.getRectC();
@@ -198,7 +192,6 @@ void	initEngine(Engine &engine)
 				});
 			dis.addHud("Model_list_title", engine.getRenderer(),
 				{25, 76, 100, 25}, GOLD_COLOR, GREEN_6_COLOR,
-				[](Hud &hud){ (void)hud; }, [](Hud &hud){ (void)hud; }, [](Hud &hud){ (void)hud; },
 				[&engine](Hud &hud)
 				{
 					SDL_Rect const &hud_rect = hud.getRectC();
@@ -206,7 +199,6 @@ void	initEngine(Engine &engine)
 				});
 			dis.addHud("Model_info", engine.getRenderer(),
 				{250, screen_height / 2 + 55, screen_width / 4, screen_height / 2 - 80}, GOLD_COLOR, GREEN_6_COLOR,
-				[](Hud &hud){(void)hud;}, [](Hud &hud){(void)hud;}, [](Hud &hud){(void)hud;},
 				[&engine](Hud &hud)
 				{
 					SDL_Rect const &hud_rect = hud.getRectC();
@@ -224,7 +216,6 @@ void	initEngine(Engine &engine)
 				});
 			dis.addHud("Model_info_title", engine.getRenderer(),
 				{ 250, screen_height / 2 + 55 - 24, 100, 25 }, GOLD_COLOR, GREEN_6_COLOR,
-				[](Hud &hud){ (void)hud; }, [](Hud &hud){ (void)hud; }, [](Hud &hud){ (void)hud; },
 				[&engine](Hud &hud)
 				{
 					SDL_Rect const &hud_rect = hud.getRectC();
@@ -233,7 +224,6 @@ void	initEngine(Engine &engine)
 			
 			dis.addHud("Training_configuration", engine.getRenderer(),
 				{250, 100, screen_width - 275, 275}, GOLD_COLOR, GREEN_6_COLOR,
-				[](Hud &hud){ (void)hud; }, [](Hud &hud){ (void)hud; }, [](Hud &hud){ (void)hud; },
 				[&engine, &button_width, &button_height](Hud &hud)
 				{
 					SDL_Rect const &hud_rect = hud.getRectC();
@@ -297,7 +287,6 @@ void	initEngine(Engine &engine)
 			);
 			dis.addHud("Training_configuration_title", engine.getRenderer(),
 				{ 250, 76, 200, 25 }, GOLD_COLOR, GREEN_6_COLOR,
-				[](Hud &hud){ (void)hud; }, [](Hud &hud){ (void)hud; }, [](Hud &hud){ (void)hud; },
 				[&engine](Hud &hud)
 				{
 					SDL_Rect const &hud_rect = hud.getRectC();
@@ -306,7 +295,6 @@ void	initEngine(Engine &engine)
 
 			dis.addHud("Game_mode", engine.getRenderer(),
 				{250 + screen_width / 4 + 25, screen_height / 2 + 55, screen_width / 4, screen_height / 2 - 80}, GOLD_COLOR, GREEN_6_COLOR,
-				[](Hud &hud){ (void)hud; }, [](Hud &hud){ (void)hud; }, [](Hud &hud){ (void)hud; },
 				[&engine, &button_width, &button_height](Hud &hud)
 				{
 					SDL_Rect const &hud_rect = hud.getRectC();
@@ -352,7 +340,6 @@ void	initEngine(Engine &engine)
 				});
 			dis.addHud("Game_mode_title", engine.getRenderer(),
 				{250 + screen_width / 4 + 25, screen_height / 2 + 30, 110, 25 }, GOLD_COLOR, GREEN_6_COLOR,
-				[](Hud &hud){ (void)hud; }, [](Hud &hud){ (void)hud; }, [](Hud &hud){ (void)hud; },
 				[&engine](Hud &hud)
 				{
 					SDL_Rect const &hud_rect = hud.getRectC();
