@@ -37,13 +37,14 @@ using BOARD_ROW=std::vector<char>;
 
 #define GAME_MAIN_COLOR ((SDL_Color){99, 194, 110, 0})
 
-// enum class Snake_dir {
-// 	MOVE_UP,
-// 	MOVE_LEFT,
-// 	MOVE_DOWN,
-// 	MOVE_RIGHT,
-// 	MOVE_NONE
-// };
+typedef struct {
+	int 	board_size_x;
+	int 	board_size_y;
+
+	double	learning_rate;
+	double	discount_factor;
+	double	greed_factor;
+} t_game_param;
 
 enum class Compass {
 	NORTH,

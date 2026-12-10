@@ -35,10 +35,9 @@ Text	&Display::addText(const int text_key, SDL_Renderer *renderer, std::string c
 	return text.first->second;
 }
 
-Hud		&Display::addHud(std::string const hud_key, SDL_Renderer *renderer, SDL_Rect const hud_rect, SDL_Color const outline_color, SDL_Color const back_color,
+Hud		&Display::addHud(std::string const hud_key, SDL_Rect const hud_rect, SDL_Color const outline_color, SDL_Color const back_color,
 			std::function<void(Hud &)> hudCreationFunction)
 {
-	(void)renderer;
 	auto hud = this->_hud_vec.try_emplace(hud_key, hud_rect, outline_color, back_color, hudCreationFunction);
 
 	if (hud.second == false)
@@ -69,12 +68,21 @@ void	Display::generalAction(InputsState &inputs_state)
 		}
 	}
 
-	auto hud = std::find_if(this->_hud_vec.begin(), this->_hud_vec.end(),
-	[mouse_pos](auto &h){ return SDL_PointInRect(&mouse_pos, &h.second.getRectC()) == SDL_TRUE; });
-	if (hud != this->_hud_vec.end())
+	for (auto &hud : this->_hud_vec)
 	{
-		hud->second.generalAction(inputs_state);
+		if (hud.second.pointInHud(mouse_pos) == SDL_TRUE)
+		{
+			hud.second.generalAction(inputs_state);
+		}
+		hud.second.tickAction();
 	}
+
+	// auto hud = std::find_if(this->_hud_vec.begin(), this->_hud_vec.end(),
+	// [mouse_pos](auto &h){ return SDL_PointInRect(&mouse_pos, &h.second.getRectC()) == SDL_TRUE; });
+	// if (hud != this->_hud_vec.end())
+	// {
+	// 	hud->second.generalAction(inputs_state);
+	// }
 }
 
 void	Display::loadDisplay(void)

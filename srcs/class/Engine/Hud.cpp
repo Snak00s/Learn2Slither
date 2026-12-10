@@ -74,17 +74,17 @@ Slider	&Hud::addSlider(std::string key, SDL_Color const outline_color, SDL_Color
 	return slider.first->second;
 }
 
-Text	&Hud::addText(const int text_key, SDL_Renderer *renderer, std::string const button_text, SDL_Color const text_color, TTF_Font *text_font, SDL_Rect text_rect, const float scale, TEXT_POS pos_in_rect)
+Text	&Hud::addText(std::string key, SDL_Renderer *renderer, std::string const button_text, SDL_Color const text_color, TTF_Font *text_font, SDL_Rect text_rect, const float scale, TEXT_POS pos_in_rect)
 {
-	auto text = this->_text_vec.try_emplace(text_key, renderer, button_text, text_color, text_font, text_rect, scale, pos_in_rect);
+	auto text = this->_text_vec.try_emplace(key, renderer, button_text, text_color, text_font, text_rect, scale, pos_in_rect);
 	if (text.second == false)
-		throw Error::CreationError("Hud::addText, key was " + std::to_string(text_key));
+		throw Error::CreationError("Hud::addText, key was " + key);
 	return text.first->second;
 }
 
-void	Hud::delText(const int text_key)
+void	Hud::delText(std::string key)
 {
-	this->_text_vec.erase(text_key);
+	this->_text_vec.erase(key);
 }
 
 DynText	&Hud::addDynText(std::string const key, SDL_Renderer *renderer, std::string const text, SDL_Color const text_color, SDL_Point const pos, std::unordered_map<uint8_t, Glyph> const &glyph_map, SDL_Texture *atlas_text, float scale)
@@ -96,11 +96,11 @@ DynText	&Hud::addDynText(std::string const key, SDL_Renderer *renderer, std::str
 	return dynText.first->second;
 }
 
-Text const	&Hud::getTextByKey(const int text_key)
+Text const	&Hud::getTextByKey(std::string key)
 {
-	auto text = this->_text_vec.find(text_key);
+	auto text = this->_text_vec.find(key);
 	if (text == this->_text_vec.end())
-		throw Error::NotFoundedError("Not founded : " + std::to_string(text_key));
+		throw Error::NotFoundedError("Not founded : " + key);
 	return text->second;
 }
 
@@ -135,23 +135,42 @@ void	Hud::render(SDL_Renderer *renderer)
 void	Hud::generalAction(InputsState &inputs_state)
 {
 	SDL_Point const &mouse_pos = inputs_state.mouse_pos();
+	int button_count = 0;
 	for (auto &but : this->_button_vec)
 	{
 		if (but->pointInButton(mouse_pos) == SDL_TRUE)
+		{
 			but->action();
+			button_count++;
+		}
 	}
 	for (auto &slid : this->_slider_map)
 	{
 		if (slid.second.pointInSlider(mouse_pos) == SDL_TRUE)
+		{
 			slid.second.action(inputs_state);
+			button_count++;
+		}
 	}
-	this->action();
+	if (!button_count)
+		this->action();
 }
 
 void	Hud::action(void)
 {
 	if (this->_hudAction)
 		this->_hudAction(*this);
+}
+
+void	Hud::tickAction(void)
+{
+	if (this->_tickAction)
+		this->_tickAction(*this);
+}
+
+int		Hud::pointInHud(SDL_Point const &point)
+{
+	return SDL_PointInRect(&point, &this->_rect);
 }
 
 void	Hud::moveButtonsX(bool dir)
@@ -196,21 +215,6 @@ void	Hud::moveButtonsY(bool dir)
 	return ;
 }
 
-// void	Hud::click(void)
-// {
-// 	this->_onClick(*this);
-// }
-
-// void	Hud::wheel(void)
-// {
-// 	this->_onWheel(*this);
-// }
-
-// void	Hud::mouseOver(void)
-// {
-// 	this->_onMouseOver(*this);
-// }
-
 SDL_Rect const	&Hud::getRectC(void) const
 {
 	return this->_rect;
@@ -228,4 +232,9 @@ void	Hud::setScrollDeltaX(uint32_t deltaX)
 void	Hud::setAction(std::function<void(Hud &)> action)
 {
 	this->_hudAction = action;
+}
+
+void	Hud::setTickAction(std::function<void(Hud &)> action)
+{
+	this->_tickAction = action;
 }
