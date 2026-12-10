@@ -2,10 +2,8 @@
 
 Button::Button(std::string const name, SDL_Renderer *renderer,
 			std::string const button_text, SDL_Color const text_color, TTF_Font *text_font,
-			SDL_Rect const button_shape, SDL_Color const background_color, SDL_Color const outline_color,
-			std::function<void(Button &)> action)
-	: _name(name), _background_color_set(false), _text(std::make_shared<Text>(renderer, button_text, text_color, text_font, button_shape, 0.75, TEXT_POS::CENTERED)),
-	_action(action)
+			SDL_Rect const button_shape, SDL_Color const background_color, SDL_Color const outline_color)
+	: _name(name), _background_color_set(false), _text(std::make_shared<Text>(renderer, button_text, text_color, text_font, button_shape, 0.75, TEXT_POS::CENTERED))
 {
 	this->_button_rect = { button_shape.x, button_shape.y, button_shape.w, button_shape.h };
 
@@ -22,8 +20,8 @@ Button::Button(std::string const name, SDL_Renderer *renderer,
 	return ;
 }
 
-Button::Button(std::string const name, SDL_Rect const button_shape, SDL_Color const background_color, SDL_Color const outline_color, std::function<void(Button &)> action)
-	: _name(name), _background_color_set(false), _action(action)
+Button::Button(std::string const name, SDL_Rect const button_shape, SDL_Color const background_color, SDL_Color const outline_color)
+	: _name(name), _background_color_set(false)
 {
 	this->_button_rect = { button_shape.x, button_shape.y, button_shape.w, button_shape.h };
 
@@ -47,7 +45,7 @@ void	Button::render(SDL_Renderer *renderer)
 {
 	if (this->_background_color_set)
 	{
-		SDL_SetRenderDrawColor(renderer, SDL_Color_to_RGBA(this->_background_draw_color));
+		SDL_SetRenderDrawColor(renderer, SDL_Color_to_RGBA(this->_background_color_temp));
 		this->_background_color_set = false;
 	}
 	else
@@ -65,19 +63,10 @@ void	Button::render(SDL_Renderer *renderer)
 	return ;
 }
 
-// void	Button::click(void)
-// {
-// 	this->_clickFunc(*this);
-// }
-
-// void	Button::mouseOver(void)
-// {
-// 	this->_mouseOverFunc(*this);
-// }
-
 void	Button::action(void)
 {
-	this->_action(*this);
+	if (this->_action)
+		this->_action(*this);
 }
 
 void	Button::moveToPos(const int x, const int y)
@@ -92,19 +81,24 @@ void	Button::moveBut(const int move_x, const int move_y)
 	this->_button_rect.y += move_y;
 }
 
+int		Button::pointInButton(SDL_Point const &point)
+{
+	return SDL_PointInRect(&point, &this->_button_rect);
+}
+
 void	Button::setActionDrawColor(SDL_Color const &color)
 {
-	this->_background_draw_color.r = color.r;
-	this->_background_draw_color.g = color.g;
-	this->_background_draw_color.b = color.b;
-	this->_background_draw_color.a = color.a;
+	this->_background_color_temp.r = color.r;
+	this->_background_color_temp.g = color.g;
+	this->_background_color_temp.b = color.b;
+	this->_background_color_temp.a = color.a;
 
 	this->_background_color_set = true;
 }
 
-SDL_Rect const	*Button::getRectP(void) const
+void	Button::setAction(std::function<void(Button &)> action)
 {
-	return &this->_button_rect;
+	this->_action = action;
 }
 
 SDL_Rect const	&Button::getRectC(void) const

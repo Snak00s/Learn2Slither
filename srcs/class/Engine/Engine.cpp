@@ -15,39 +15,21 @@ Engine::Engine(void) : _running(false), _mouse_state({0, 0}), _display_vec({{"De
 		throw std::runtime_error("");
 	}
 
-	int n = SDL_GetNumRenderDrivers();
-	for (int i = 0; i < n; i++)
-	{
-		SDL_RendererInfo	openInfo;
-		SDL_GetRenderDriverInfo(i, &openInfo);
-		std::string name(openInfo.name);
-		// std::cout << name << ' ' << openInfo.max_texture_width << ' ' << openInfo.max_texture_height << std::endl;
-		// for (Uint32 i = 0; i < openInfo.num_texture_formats; i++)
-		// {
-		// 	std::cout << openInfo.texture_formats[i] << std::endl;
-		// }
-		if (name == "opengles2")
-		{
-			n = i;
-			break;
-		}
-	}
-
 	if (SDL_GetDesktopDisplayMode(0, &this->_display_config) != 0)
 	{
 		std::cerr << "Display : " << SDL_GetError() << std::endl;
 		throw std::runtime_error("");
 	}
 
-	this->_displayWidth = this->_display_config.w / 2;
-	this->_displayHeight = this->_display_config.h / 2;
+	this->_displayWidth = 1280;
+	this->_displayHeight = 720;
 
 	this->_win = SDL_CreateWindow(
 		"Learn2Slither",
 		SDL_WINDOWPOS_CENTERED,
 		SDL_WINDOWPOS_CENTERED,
 		this->_displayWidth, this->_displayHeight,
-		SDL_WINDOW_SHOWN
+		SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE
 	);
 	if (!this->_win)
 	{
@@ -57,7 +39,9 @@ Engine::Engine(void) : _running(false), _mouse_state({0, 0}), _display_vec({{"De
 		throw std::runtime_error("");
 	}
 
-	this->_renderer = SDL_CreateRenderer(this->_win, n, SDL_RENDERER_ACCELERATED);
+	SDL_SetWindowMinimumSize(this->_win, this->_displayWidth, this->_displayHeight);
+	SDL_SetWindowMaximumSize(this->_win, this->_displayWidth, this->_displayHeight);
+	this->_renderer = SDL_CreateRenderer(this->_win, -1, SDL_RENDERER_ACCELERATED);
 	if (!this->_renderer) {
 		std::cerr << "Render :" << SDL_GetError() << std::endl;
 		TTF_Quit();
@@ -218,6 +202,15 @@ int	Engine::event(void)
 				break;
 			case SDL_MOUSEWHEEL:
 				this->_inputs_state.mouseWheelInputs(this->_event.wheel.y);
+				break;
+			case SDL_WINDOWEVENT:
+				if (this->_event.window.event == SDL_WINDOWEVENT_RESIZED)
+				{
+					int width;
+					int heigth; 
+					SDL_GetWindowSize(this->_win, &width, &heigth);
+					std::cout << width << ' ' << heigth << std::endl;
+				}
 				break;
 
 			default:

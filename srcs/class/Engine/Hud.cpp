@@ -42,18 +42,15 @@ void	Hud::unloadHud(void)
 
 Button	&Hud::addButton(std::string const name, SDL_Renderer *renderer,
 					std::string const button_text, SDL_Color const text_color, TTF_Font *text_font,
-					SDL_Rect const button_shape, SDL_Color const background_color, SDL_Color const outline_color,
-					std::function<void(Button &)> action)
+					SDL_Rect const button_shape, SDL_Color const background_color, SDL_Color const outline_color)
 {
-	auto &but = this->_button_vec.emplace_back(std::make_unique<Button>(name, renderer, button_text, text_color, text_font, button_shape, background_color, outline_color, action));
+	auto &but = this->_button_vec.emplace_back(std::make_unique<Button>(name, renderer, button_text, text_color, text_font, button_shape, background_color, outline_color));
 	return *but;
 }
 
-Button	&Hud::addButton(std::string const name,
-						SDL_Rect const button_shape, SDL_Color const background_color, SDL_Color const outline_color,
-						std::function<void(Button &)> action)
+Button	&Hud::addButton(std::string const name, SDL_Rect const button_shape, SDL_Color const background_color, SDL_Color const outline_color)
 {
-	auto &but = this->_button_vec.emplace_back(std::make_unique<Button>(name, button_shape, background_color, outline_color, action));
+	auto &but = this->_button_vec.emplace_back(std::make_unique<Button>(name, button_shape, background_color, outline_color));
 	return *but;
 }
 
@@ -65,15 +62,14 @@ Button	&Hud::getButtonByKey(std::string const text_key)
 		return (but->getName() == text_key);
 	});
 	if (ret == this->_button_vec.end())
-		throw HudAccessorError("Not founded : " + text_key);
+		throw Error::NotFoundedError("Not founded : " + text_key);
 	return **ret;
 }
 
 Slider	&Hud::addSlider(std::string key, SDL_Color const outline_color, SDL_Color const back_color, SDL_Rect line_rect, std::string const but_name,
-							int but_width, int but_height, SDL_Color const but_background_color, SDL_Color const but_outline_color,
-							std::function<void(Slider &)> slider_action, std::function<void(Button &)> but_action)
+							int but_width, int but_height, SDL_Color const but_background_color, SDL_Color const but_outline_color)
 {
-	auto slider = this->_slider_map.try_emplace(key, key, outline_color, back_color, line_rect, but_name, but_width, but_height, but_background_color, but_outline_color, slider_action, but_action);
+	auto slider = this->_slider_map.try_emplace(key, key, outline_color, back_color, line_rect, but_name, but_width, but_height, but_background_color, but_outline_color);
 	if (slider.second == false)
 		throw Error::CreationError("Hud::addSlider, key was " + key);
 	return slider.first->second;
@@ -105,7 +101,7 @@ Text const	&Hud::getTextByKey(const int text_key)
 {
 	auto text = this->_text_vec.find(text_key);
 	if (text == this->_text_vec.end())
-		throw HudAccessorError("Not founded : " + std::to_string(text_key));
+		throw Error::NotFoundedError("Not founded : " + std::to_string(text_key));
 	return text->second;
 }
 
@@ -113,7 +109,7 @@ DynText	&Hud::getDynTextByKey(std::string const key)
 {
 	auto dynText = this->_dynText_vec.find(key);
 	if (dynText == this->_dynText_vec.end())
-		throw HudAccessorError("Not founded : " + key);
+		throw Error::NotFoundedError("Not founded : " + key);
 	return dynText->second;
 }
 
@@ -143,7 +139,7 @@ void	Hud::generalAction(InputsState &inputs_state)
 	uint32_t but_counter = 0;
 	for (auto &but : this->_button_vec)
 	{
-		if (SDL_PointInRect(&mouse_pos, but->getRectP()) == SDL_TRUE)
+		if (but->pointInButton(mouse_pos) == SDL_TRUE)
 		{
 			but->action();
 			but_counter++;
@@ -151,14 +147,9 @@ void	Hud::generalAction(InputsState &inputs_state)
 	}
 	for (auto &slid : this->_slider_map)
 	{
-		if (SDL_PointInRect(&mouse_pos, &slid.second.getSliderRect()) == SDL_TRUE)
+		if (slid.second.pointInSlider(mouse_pos) == SDL_TRUE)
 		{
-			slid.second.action();
-			but_counter++;
-		}
-		if (SDL_PointInRect(&mouse_pos, &slid.second.getButton().getRectC()) == SDL_TRUE)
-		{
-			slid.second.button_action();
+			slid.second.action(inputs_state);
 			but_counter++;
 		}
 	}
@@ -228,11 +219,6 @@ void	Hud::wheel(void)
 void	Hud::mouseOver(void)
 {
 	this->_onMouseOver(*this);
-}
-
-SDL_Rect const	*Hud::getRectP(void) const
-{
-	return &this->_rect;
 }
 
 SDL_Rect const	&Hud::getRectC(void) const

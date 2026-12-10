@@ -113,5 +113,6 @@
 # define THISTLE_COLOR ((SDL_Color){216, 191, 216, 255})
 # define MEDIUM_PURPLE_COLOR ((SDL_Color){147, 112, 219, 255})
 # define BLUE_VIOLET_COLOR ((SDL_Color){138, 43, 226, 255})
+# define SOFT_WHITE ((SDL_Color){ 221, 236, 240, 255 })
 
 #endif

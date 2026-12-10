@@ -17,10 +17,9 @@ Display::~Display()
 
 Button	&Display::addButton(std::string const name, SDL_Renderer *renderer,
 	std::string const button_text, SDL_Color const text_color, TTF_Font *text_font,
-	SDL_Rect const button_shape, SDL_Color const background_color, SDL_Color const outline_color,
-	std::function<void(Button &)> action)
+	SDL_Rect const button_shape, SDL_Color const background_color, SDL_Color const outline_color)
 {
-	auto but = this->_button_vec.try_emplace(name, name, renderer, button_text, text_color, text_font, button_shape, background_color, outline_color, action);
+	auto but = this->_button_vec.try_emplace(name, name, renderer, button_text, text_color, text_font, button_shape, background_color, outline_color);
 
 	if (but.second == false)
 		throw Error::CreationError("Display::addButton, key was" + name);
@@ -65,14 +64,14 @@ void	Display::generalAction(InputsState &inputs_state)
 	SDL_Point const &mouse_pos = inputs_state.mouse_pos();
 	for (auto &but : this->_button_vec)
 	{
-		if (SDL_PointInRect(&mouse_pos, but.second.getRectP()) == SDL_TRUE)
+		if (but.second.pointInButton(mouse_pos) == SDL_TRUE)
 		{
 			but.second.action();
 		}
 	}
 
 	auto hud = std::find_if(this->_hud_vec.begin(), this->_hud_vec.end(),
-	[mouse_pos](auto &h){ return SDL_PointInRect(&mouse_pos, h.second.getRectP()) == SDL_TRUE; });
+	[mouse_pos](auto &h){ return SDL_PointInRect(&mouse_pos, &h.second.getRectC()) == SDL_TRUE; });
 	if (hud != this->_hud_vec.end())
 	{
 		hud->second.generalAction(inputs_state);
