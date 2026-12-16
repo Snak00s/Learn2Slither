@@ -20,6 +20,7 @@ void	Project::launchProject(const size_t sessions_ammount, std::string save_mode
 	Game	&game = this->_game;
 	Snake	&snake = game.getSnake();
 	Agent	&agent = this->_agent;
+	int game_counter = 0;
 
 	if (learning == false)
 		agent.setGreedFactor(0);
@@ -28,6 +29,7 @@ void	Project::launchProject(const size_t sessions_ammount, std::string save_mode
 	{
 		//agent action
 		int	snake_size = snake.getBodySize();
+		int turn_played = game.getTurnPlayed();
 		AgentAction const	action = agent.takeAction();
 
 		//----------------------------------------------------------------------
@@ -36,7 +38,7 @@ void	Project::launchProject(const size_t sessions_ammount, std::string save_mode
 		//----------------------------------------------------------------------
 
 		//interpret tile and snake view
-		const int			reward = Interpreter::interpretEventReward(event);		//main reward
+		const int			reward = Interpreter::interpretEventReward(event, snake_size >= 10);		//main reward
 		const uint64_t		state = Interpreter::interpretViewLong(snake.getNorthVision(),
 															snake.getSouthVision(),
 															snake.getEastVision(),
@@ -50,24 +52,28 @@ void	Project::launchProject(const size_t sessions_ammount, std::string save_mode
 
 		if (event == GameEvent::LOOSE)
 		{
-			clear();
+			game_counter++;
 			double greed = agent.getGreedFactor();
 			if (learning == true && greed > 0.1)
 				agent.setGreedFactor(greed * 0.9999);
-			// std::cout << game << std::endl;
+		}
+		if (game_counter >= 1000)
+		{
+			clear();
 			std::cout << "nbr game = " << game.getTotalGamePlayed() << std::endl;
 			std::cout << "size = " << snake_size << std::endl;
 			std::cout << "max size = " << game.getMaxSizeReached() << std::endl;
 			std::cout << "avg size = " << game.getAvgSize() << std::endl;
 			std::cout << "REACH 10 AMMOUNT : " << game.getTimeReach10() << std::endl;
 			std::cout << "SIZE Q_TABLE = " << agent.getQTable().size() << std::endl;
-			std::cout << "greed factor = " << greed << std::endl;
+			game_counter = 0;
 		}
 		if (visual == true)
 		{
 			clear();
 			std::cout << game << std::endl;
 			std::cout << "size = " << snake_size << std::endl;
+			std::cout << "turn = " << turn_played << std::endl;
 			usleep(5000);
 		}
 	}

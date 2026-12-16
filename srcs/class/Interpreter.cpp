@@ -25,73 +25,23 @@ int Interpreter::interpretEventReward(GameEvent const event)
 	}
 }
 
-// uint8_t	Interpreter::interpretRowState(BOARD_ROW const &row)
-// {
-// 	int o_order = -1;
-// 	int death_order = -1;
-// 	// int w_order = -1;
-// 	// int s_order = -1;
-// 	int g_order = -1;
-// 	int r_order = -1;
-
-// 	int placement = 0;
-// 	for (auto c : row)
-// 	{
-// 		switch (c)
-// 		{
-// 			// case 'S':
-// 			// 	if (s_order == -1)
-// 			// 		s_order = placement++;
-// 			// 	break;
-// 			// case 'W':
-// 			// 	if (w_order == -1)
-// 			// 		w_order = placement++;
-// 			// 	break;
-// 			case '0':
-// 				if (o_order == -1)
-// 					o_order = placement++;
-// 				break;
-// 			case 'S': case 'W':
-// 				if (death_order == -1)
-// 					death_order = placement++;
-// 				break;
-// 			case 'G':
-// 				if (g_order == -1)
-// 					g_order = placement++;
-// 				break;
-// 			case 'R':
-// 				if (r_order == -1)
-// 					r_order = placement++;
-// 				break;
-			
-// 			default:
-// 				break;
-// 		}
-// 	}
-// 	// if (w_order == 0 && row[0] != 'W')
-// 	// 	w_order = 1;
-
-// 	// if (s_order == 0 && row[0] != 'S')
-// 	// 	s_order = 1;
-
-// 	// if (s_order == -1)
-// 	// 	s_order = w_order;
-
-// 	// if (w_order == -1)
-// 	// 	w_order = w_order;
-
-// 	if (g_order == -1)
-// 		g_order = death_order;
-
-// 	if (r_order == -1)
-// 		r_order = death_order;
-	
-// 	if (o_order == -1)
-// 		o_order = death_order;
-
-// 	unsigned char c = (o_order << 6 | death_order << 4 | r_order << 2 | g_order);
-// 	return (c);
-// }
+int Interpreter::interpretEventReward(GameEvent const event, bool size10)
+{
+	switch (event)
+	{
+		case GameEvent::NOTHING:
+			return (-1);
+		case GameEvent::LOOSE:
+			return (size10 == true ? -100 : -200);
+		case GameEvent::DECREASE:
+			return (-50);
+		case GameEvent::ENLARGE:
+			return (50);
+		
+		default:
+			return(0);
+	}
+}
 
 
 // 00 = none
@@ -161,55 +111,10 @@ uint32_t	Interpreter::interpretView(BOARD_ROW const &north, BOARD_ROW const &sou
 //00000000 00000000 00000000 00000000
 //S W G R  S W G R  S W G R  S W G R
 
-//North             South             East              West
-//00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
-//S   W    G   R    S   W    G   R    S   W    G   R    S   W    G   R
-
 //After
 //North            South            East             West
 //0000000000000000 0000000000000000 0000000000000000 0000000000000000
 //S   W   G   R    S   W   G   R    S   W   G   R    S   W   G   R
-
-
-// With 10 x 10 board, max range is 9
-
-// S : 4byte
-//possibility :
-// 0000 : 0 -> Not founded		| Rien
-// 0001 : 1 -> Next to			| 1 tile
-// 0010 : 2 -> Close range		| 2 tiles
-// 0011 : 3 -> Close Mid range	| 3 or 4 tiles
-// 0100 : 4 -> Mid range		| 5 tiles
-// 0101 : 5 -> Mid Far range	| 6 or 7 tiles
-// 0110 : 6 -> Far range		| 8 or more
-// 0111 : 7
-// 1000 : 8
-// 1001 : 9
-// 1010 : 10
-// 1011 : 11
-// 1100 : 12
-// 1101 : 13
-// 1110 : 14
-// 1111 : 15
-
-// S : 4byte
-//possibility :
-// 0000 : 0 -> Not founded		| Rien
-// 0001 : 1 -> Next to			| 1 tile
-// 0010 : 2 -> Close			| 2 or 3 tiles
-// 0011 : 3 -> Mid range		| 4 to 6 tiles
-// 0100 : 4 -> Far range		| 7 or more 
-// 0101 : 5
-// 0110 : 6
-// 0111 : 7
-// 1000 : 8
-// 1001 : 9
-// 1010 : 10
-// 1011 : 11
-// 1100 : 12
-// 1101 : 13
-// 1110 : 14
-// 1111 : 15
 
 // S : 4byte
 //possibility :

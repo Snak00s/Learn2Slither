@@ -1,6 +1,6 @@
 #include "Game.hpp"
 
-Game::Game(const int board_size_x, const int board_size_y) : _board(board_size_x, board_size_y), _total_game_played(0), _total_losses(0), _time_reach_10(0), _max_size_reached(0) {
+Game::Game(const int board_size_x, const int board_size_y) : _board(board_size_x, board_size_y), _total_game_played(0), _total_losses(0), _time_reach_10(0), _max_size_reached(0), _turn_played(0) {
 	this->_snake = Snake(this->_board.getBoardVec());
 	this->_board.generateApple(this->_snake.getSnakeBody(), 2, 'G');
 	this->_board.generateApple(this->_snake.getSnakeBody(), 1, 'R');
@@ -8,11 +8,6 @@ Game::Game(const int board_size_x, const int board_size_y) : _board(board_size_x
 }
 
 Game::~Game(void)
-{
-	return ;
-}
-
-void	Game::_win(void)
 {
 	return ;
 }
@@ -40,12 +35,14 @@ GameEvent	Game::_applyGameRule(BoardTile const tile, SNAKE_POS const &head, SNAK
 			event = GameEvent::LOOSE;
 			break;
 		case BoardTile::TILE_GREEN:
+			this->_turn_played = 0;
 			this->_snake.enlargeBody(tail);
 			this->_board.destroyApple(head);
 			this->_board.generateApple(this->_snake.getSnakeBody(), 1, 'G');
 			event = GameEvent::ENLARGE;
 			break;
 		case BoardTile::TILE_RED:
+			this->_turn_played = 0;
 			this->_snake.decreaseBody();
 			this->_board.destroyApple(head);
 			this->_board.generateApple(this->_snake.getSnakeBody(), 1, 'R');
@@ -107,8 +104,6 @@ void	Game::_computeResult(void)
 		this->_max_size_reached = size;
 	this->_total_game_played++;
 	this->_total_losses++;
-	// if (this->_snake_size_vec.size() > 1000)
-	// 	this->_snake_size_vec.clear();
 	this->_snake_size_vec.push_back(size);
 }
 
@@ -141,11 +136,12 @@ std::ostream	&operator<<(std::ostream &o, Game &game) {
 
 Snake	&Game::getSnake(void) { return this->_snake; }
 Board	&Game::getBoard(void) { return this->_board; }
-size_t	Game::getTotalGamePlayed(void) { return this->_total_game_played; }
-size_t	Game::getTotalLosses(void) { return this->_total_losses; }
-size_t	Game::getTimeReach10(void) { return this->_time_reach_10; }
-size_t	Game::getMaxSizeReached(void) { return this->_max_size_reached; }
-float	Game::getAvgSize(void)
+size_t	Game::getTotalGamePlayed(void) const { return this->_total_game_played; }
+size_t	Game::getTotalLosses(void) const { return this->_total_losses; }
+size_t	Game::getTimeReach10(void) const { return this->_time_reach_10; }
+size_t	Game::getMaxSizeReached(void) const { return this->_max_size_reached; }
+int		Game::getTurnPlayed(void) const { return this->_turn_played; }
+float	Game::getAvgSize(void) const
 {
 	float size = 0;
 	for (auto &i : this->_snake_size_vec)

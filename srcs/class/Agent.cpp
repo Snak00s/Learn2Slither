@@ -20,7 +20,6 @@ void	Agent::_pickBestAction(void)
 {
 	std::vector<double> const &actions = this->_q_table[this->_actual_state];
 
-	// std::cout << actions[0] << ' ' << actions[1] << ' ' << actions[2] << std::endl;
 	size_t best_action_idx = 0;
 	for (int i = 1; i < 3; i++)
 	{
@@ -100,7 +99,16 @@ void Agent::updateQTable(const uint64_t state, const int reward, GameEvent event
 
 void	Agent::saveModel(std::string filename)
 {
-	std::ofstream	model(filename);
+	std::filesystem::path path = std::filesystem::current_path() / "models";
+	if (!std::filesystem::exists(path))
+	{
+		if (std::filesystem::create_directory(path))
+			throw std::runtime_error("Error : can't create 'models' directory at : " + path.string());
+	}
+	std::ofstream	model(path / filename);
+	if (!model) {
+		throw InvalidFileException(path.string() + filename);
+	}
 	for (auto &row : this->_q_table)
 	{
 		// model.write(reinterpret_cast<const char *>(&row.first), sizeof(row.first));
@@ -168,7 +176,6 @@ void	Agent::loadModel(std::string model_filename)
 		this->_q_table.emplace(state_val, actions);
 		line_idx++;
 	}
-	std::cout << line_idx << std::endl;
 	return ;
 }
 

@@ -19,7 +19,6 @@ class Game
 		GameEvent	_applyGameRule(BoardTile const tile, SNAKE_POS const &head, SNAKE_POS const &tail);
 		void		_computeResult(void);
 		void		_lose(void);
-		void		_win(void);
 	
 	public:
 		Game(const int board_size_x, const int board_size_y);
@@ -31,11 +30,12 @@ class Game
 
 		Board		&getBoard(void);
 		Snake		&getSnake(void);
-		size_t		getTotalGamePlayed(void);
-		size_t		getTotalLosses(void);
-		size_t		getTimeReach10(void);
-		size_t		getMaxSizeReached(void);
-		float		getAvgSize(void);
+		size_t		getTotalGamePlayed(void) const;
+		size_t		getTotalLosses(void) const;
+		size_t		getTimeReach10(void) const;
+		size_t		getMaxSizeReached(void) const;
+		int			getTurnPlayed(void) const;
+		float		getAvgSize(void) const;
 
 };
 

@@ -18,6 +18,7 @@ class Interpreter
 		static int		range_value_long(const uint32_t idx, uint32_t const siz);
 	public:
 		static int		interpretEventReward(GameEvent const event);
+		static int		interpretEventReward(GameEvent const event, bool size10);
 		static uint32_t	interpretView(BOARD_ROW const &north, BOARD_ROW const &south, BOARD_ROW const &east, BOARD_ROW const &west);
 		static uint64_t	interpretViewLong(BOARD_ROW const &north, BOARD_ROW const &south, BOARD_ROW const &east, BOARD_ROW const &west);
 
