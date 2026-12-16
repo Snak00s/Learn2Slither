@@ -1,5 +1,5 @@
 CXX				= c++
-CXXFLAGS		= -Wall -Werror -Wextra -std=c++20 -g
+CXXFLAGS		= -Wall -Werror -Wextra -std=c++20 -O3
 
 SDLFLAGS			= -lSDL2 -lGL -lSDL2_ttf
 HEADERS			= ./includes/

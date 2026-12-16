@@ -1,19 +1,29 @@
 #include"main.hpp"
 
+enum class ParseResult {
+	END,
+	HELP
+};
+
 class Parser
 {
 	private:
 		std::unordered_map<std::string, std::vector<std::string> >	_data;
 		std::unordered_map<std::string, std::string>				_types;
+		std::unordered_map<std::string, bool>						_argfounded;
+		std::string													_help;
 		enum class TYPE { INT, DOUBLE, STRING };
 	public:
 		Parser(void);
 		~Parser();
 
 		void														addArgToParse(std::string argname, std::string type);
-		std::unordered_map<std::string, std::vector<std::string> >	const &parse(char **argv, int argc);
+		ParseResult													parse(char **argv, int argc);
 
-		std::unordered_map<std::string, std::vector<std::string> >	const &getParsedData(void) const;
+		std::unordered_map<std::string, std::vector<std::string> > const	&getParsedData(void) const;
+		std::unordered_map<std::string, bool> const							&getDataFounded(void) const;
+
+		void																setHelpMessage(std::string const help_message);
 
 		class TypeMissmatchException : public std::exception
 		{

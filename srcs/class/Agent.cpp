@@ -1,6 +1,6 @@
 #include "Agent.hpp"
 
-Agent::Agent(uint32_t starting_state, double learning_rate, double discount_factor, double greed_factor) : _learning_rate(learning_rate), _discount_factor(discount_factor), _greed_factor(greed_factor),  _actual_state(starting_state)
+Agent::Agent(uint64_t starting_state, double learning_rate, double discount_factor, double greed_factor) : _learning_rate(learning_rate), _discount_factor(discount_factor), _greed_factor(greed_factor),  _actual_state(starting_state)
 {
 	this->_q_table.emplace(starting_state, std::vector<double>(3, 0));
 	return ;
@@ -20,7 +20,7 @@ void	Agent::_pickBestAction(void)
 {
 	std::vector<double> const &actions = this->_q_table[this->_actual_state];
 
-	std::cout << actions[0] << ' ' << actions[1] << ' ' << actions[2] << std::endl;
+	// std::cout << actions[0] << ' ' << actions[1] << ' ' << actions[2] << std::endl;
 	size_t best_action_idx = 0;
 	for (int i = 1; i < 3; i++)
 	{
@@ -73,7 +73,7 @@ AgentAction	Agent::takeAction(void)
 	return (this->_action_taken);
 }
 
-void	Agent::_bellmanEquation(const uint32_t state, const int reward, GameEvent event)
+void	Agent::_bellmanEquation(const uint64_t state, const int reward, GameEvent event)
 {
 	double &state_action_qval = this->_q_table[this->_actual_state][static_cast<int>(this->_action_taken)];
 
@@ -87,7 +87,7 @@ void	Agent::_bellmanEquation(const uint32_t state, const int reward, GameEvent e
 	return;
 }
 
-void Agent::updateQTable(const uint32_t state, const int reward, GameEvent event)
+void Agent::updateQTable(const uint64_t state, const int reward, GameEvent event)
 {
 	auto known_state = this->_q_table.find(state);
 	if (known_state == this->_q_table.end())
@@ -116,25 +116,6 @@ void	Agent::saveModel(std::string filename)
 		model << std::endl;
 	}
 	return ;
-}
-
-bool	isnumber(std::string str, bool isfloat)
-{
-	size_t len = str.size();
-
-	if (std::count(str.begin(), str.end(), '.') > static_cast<int>(isfloat))
-		return (false);
-	for (size_t i = 0; i < len; i++)
-	{
-		if (!isdigit(str[i]))
-		{
-			if (i == 0 && str[i] != '-' && str[i] != '+')
-				return (false);
-			else if (i != 0 && str[i] != '.')
-				return (false);
-		}
-	}
-	return (true);
 }
 
 void	Agent::loadModel(std::string model_filename)
@@ -177,7 +158,7 @@ void	Agent::loadModel(std::string model_filename)
 		const double act_3 = std::strtod(action_3.c_str(), &endNumber);
 		if (*endNumber != '\0')
 			throw LineErrorException(line_idx);
-		const uint32_t state_val = std::strtoul(state.c_str(), &endNumber, 10);
+		const uint64_t state_val = std::strtoul(state.c_str(), &endNumber, 10);
 		if (*endNumber != '\0')
 			throw LineErrorException(line_idx);
 
@@ -191,12 +172,12 @@ void	Agent::loadModel(std::string model_filename)
 	return ;
 }
 
-void	Agent::emplaceState(uint32_t state)
+void	Agent::emplaceState(uint64_t state)
 {
 	this->_q_table.emplace(state, std::vector<double>(3, 0));
 }
 
-std::unordered_map<uint32_t, std::vector<double>> const	&Agent::getQTable(void) const
+std::unordered_map<uint64_t, std::vector<double>> const	&Agent::getQTable(void) const
 {
 	return this->_q_table;
 }
@@ -221,7 +202,7 @@ void	Agent::setGreedFactor(double val)
 	this->_greed_factor = val;
 }
 
-void	Agent::setActualState(uint32_t state)
+void	Agent::setActualState(uint64_t state)
 {
 	this->_actual_state = state;
 }

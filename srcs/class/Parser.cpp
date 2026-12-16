@@ -20,6 +20,7 @@ void	Parser::addArgToParse(std::string argname, std::string type)
 	std::vector<std::string>	sample;
 	this->_data.emplace(argname, sample);
 	this->_types.emplace(argname, type);
+	this->_argfounded.emplace(argname, false);
 	return ;
 }
 
@@ -42,7 +43,7 @@ static bool	isnumber(std::string str, bool isfloat)
 	return (true);
 }
 
-std::unordered_map<std::string, std::vector<std::string> > const	&Parser::parse(char **argv, int argc)
+ParseResult		Parser::parse(char **argv, int argc)
 {
 	std::string	to_parse;
 
@@ -52,12 +53,20 @@ std::unordered_map<std::string, std::vector<std::string> > const	&Parser::parse(
 
 	std::string	actual_arg;
 	std::string	word;
+	if (to_parse.find("-help") != to_parse.npos && !this->_help.empty())
+	{
+		std::cout << this->_help << std::endl;
+		return ParseResult::HELP;
+	}
 	for (char &c: to_parse)
 	{
 		if (isspace(c))
 		{
 			if (this->_data.find(word) != this->_data.end())
+			{
 				actual_arg = word;
+				this->_argfounded[word] = true;
+			}
 			else if (!(actual_arg.empty()))
 				this->_data[actual_arg].push_back(word);
 			word.clear();
@@ -87,10 +96,20 @@ std::unordered_map<std::string, std::vector<std::string> > const	&Parser::parse(
 			}
 		}
 	}
-	return (this->_data);
+	return (ParseResult::END);
 }
 
 std::unordered_map<std::string, std::vector<std::string> > const	&Parser::getParsedData(void) const
 {
 	return (this->_data);
+}
+
+std::unordered_map<std::string, bool> const &Parser::getDataFounded(void) const
+{
+	return (this->_argfounded);
+}
+
+void										Parser::setHelpMessage(std::string const help_message)
+{
+	this->_help = help_message;
 }

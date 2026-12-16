@@ -7,7 +7,8 @@ Game::Game(const int board_size_x, const int board_size_y) : _board(board_size_x
 	return ;
 }
 
-Game::~Game(void) {
+Game::~Game(void)
+{
 	return ;
 }
 
@@ -66,6 +67,11 @@ GameEvent	Game::playTurn(AgentAction action)
 {
 	Snake &snake = this->_snake;
 	Board &board = this->_board;
+	if (this->_turn_played > board.getBoardSizeX() * board.getBoardSizeY() * 10)
+	{
+		this->_lose();
+		return (GameEvent::LOOSE);
+	}
 	SNAKE_POS const tail = snake.getTailPos();
 	SNAKE_POS const head = snake.agentMove(action);
 
@@ -76,6 +82,7 @@ GameEvent	Game::playTurn(AgentAction action)
 	GameEvent event = this->_applyGameRule(tile, head, tail);
 
 	snake.updateSnakeVision(board.getBoardVec(), board.getBoardSizeX(), board.getBoardSizeY());
+	this->_turn_played++;
 
 	return (event);
 }
@@ -84,6 +91,7 @@ void	Game::resetGame(void)
 {
 	const int board_size_x = this->_board.getBoardSizeX();
 	const int board_size_y = this->_board.getBoardSizeY();
+	this->_turn_played = 0;
 	this->_board.resetBoard(board_size_x, board_size_y);
 	this->_snake.resetSnake(this->_board.getBoardVec());
 	this->_board.generateApple(this->_snake.getSnakeBody(), 2, 'G');
@@ -99,6 +107,8 @@ void	Game::_computeResult(void)
 		this->_max_size_reached = size;
 	this->_total_game_played++;
 	this->_total_losses++;
+	// if (this->_snake_size_vec.size() > 1000)
+	// 	this->_snake_size_vec.clear();
 	this->_snake_size_vec.push_back(size);
 }
 

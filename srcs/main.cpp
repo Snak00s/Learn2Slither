@@ -2,6 +2,32 @@
 #include"Parser.hpp"
 #include"Engine/Engine.hpp"
 
+void	train(t_game_component &game_comp, const size_t max_game)
+{
+	Game &game = *game_comp.game;
+	Agent &agent = *game_comp.agent;
+	std::mutex &mtx = game_comp.mtx;
+	while (game_comp.train_running && game.getTotalGamePlayed() < max_game)
+	{
+		mtx.lock();
+		Snake const &snake = game.getSnake();
+		AgentAction action = agent.takeAction();
+		GameEvent event = game.playTurn(action);
+		mtx.unlock();
+
+		const int reward = Interpreter::interpretEventReward(event);
+		mtx.lock();
+		const uint32_t state = Interpreter::interpretView(snake.getNorthVision(), snake.getSouthVision(), snake.getEastVision(), snake.getWestVision());
+		if (agent.getGreedFactor() != 0)
+			agent.updateQTable(state, reward, event);
+		agent.setActualState(state);
+		if (event == GameEvent::LOOSE)
+			std::cout << game.getTotalGamePlayed() << std::endl;
+		mtx.unlock();
+	}
+	game_comp.train_running = false;
+}
+
 static void	init_title_screen(Engine &engine, const int screen_width, const int screen_height)
 {
 	engine.addDisplay("Title_screen", GREEN_7_COLOR,
@@ -343,7 +369,7 @@ void	init_lobby_screen(Engine &engine, const int screen_width, const int screen_
 
 			dis.addHud("Game_mode",
 				{250 + screen_width / 4 + 25, screen_height / 2 + 55, screen_width / 4, screen_height / 2 - 80}, GOLD_COLOR, GREEN_6_COLOR,
-				[&engine, &button_width, &button_height](Hud &hud)
+				[&engine, &button_width, &button_height, &game_param](Hud &hud)
 				{
 					SDL_Rect const &hud_rect = hud.getRectC();
 					hud.addButton("Train", engine.getRenderer(),
@@ -384,7 +410,7 @@ void	init_lobby_screen(Engine &engine, const int screen_width, const int screen_
 						"Play", BLACK_COLOR, engine.getFont(),
 						{hud_rect.x + hud_rect.w / 2 - 75, hud_rect.y + 185, button_width, button_height}, SOFT_WHITE, BLACK_COLOR)
 						.setAction(
-							[&engine](Button &but)
+							[&engine, &game_param](Button &but)
 							{
 								(void)but;
 								but.setActionDrawColor(GREEN_COLOR);
@@ -394,6 +420,7 @@ void	init_lobby_screen(Engine &engine, const int screen_width, const int screen_
 								{
 									std::cout << "Play" << std::endl;
 									engine.prepareDisplayChange("Game");
+									game_param.learning = false;
 								}
 							}
 						);
@@ -412,20 +439,81 @@ void	init_lobby_screen(Engine &engine, const int screen_width, const int screen_
 	return ;
 }
 
-void	init_game_screen(Engine &engine, const int screen_width, const int screen_height, t_game_param &game_param)
+void	init_game_screen(Engine &engine, const int screen_width, const int screen_height, t_game_param &game_param, t_game_component &game_comp)
 {
 	engine.addDisplay("Game", GREEN_7_COLOR,
-		[&engine, screen_width, screen_height, &game_param](Display &dis)
+		[&engine, screen_width, screen_height, &game_param, &game_comp](Display &dis)
 		{
-			std::cout << "Board : " << game_param.board_size_x << ' ' << game_param.board_size_y << std::endl;
-			std::cout << "LR : " << game_param.learning_rate << std::endl;
-			std::cout << "RF : " << game_param.discount_factor << std::endl;
-			std::cout << "EP : " << game_param.greed_factor << std::endl;
+			const int button_width = 150;
+			const int button_height = 50;
 			const int screen_width_66 = screen_width * 2.0 / 3;
+			game_comp.game = std::make_unique<Game>(game_param.board_size_x, game_param.board_size_y);
+			Snake const &snake = game_comp.game->getSnake();
+			game_comp.agent = std::make_unique<Agent>(Interpreter::interpretView(snake.getNorthVision(), snake.getSouthVision(), snake.getEastVision(), snake.getWestVision()),
+												game_param.learning_rate, game_param.discount_factor, game_param.greed_factor);
+			if (game_param.learning == false)
+				game_comp.agent->setGreedFactor(0);
+			dis.addButton("Back", engine.getRenderer(), "Back", BLACK_COLOR, engine.getFont(),
+				{screen_width - 200, screen_height - 90, button_width, button_height}, SOFT_WHITE, BLACK_COLOR)
+				.setAction([&engine, &game_comp](Button &but)
+					{
+						but.setActionDrawColor(GOLD_COLOR);
+						InputsState const &input_state = engine.getInputState();
+						if (input_state.left_click(false))
+						{
+							engine.prepareDisplayChange("Lobby");
+							game_comp.train_running = false;
+							game_comp.train_thread->join();
+							game_comp.train_thread.reset();
+							game_comp.game.reset();
+							game_comp.agent.reset();
+						}
+					}
+				);
+			dis.addButton("Save", engine.getRenderer(), "Save", BLACK_COLOR, engine.getFont(),
+				{screen_width - 375, screen_height - 90, button_width, button_height}, SOFT_WHITE, BLACK_COLOR)
+				.setAction([&engine](Button &but)
+					{
+						but.setActionDrawColor(GOLD_COLOR);
+						InputsState const &input_state = engine.getInputState();
+						if (input_state.left_click(false))
+							std::cout << "save" << std::endl;
+					}
+				);
+			Hud &log_hud = dis.addHud("Log", {screen_width_66 + 5, 5, screen_width_66 / 2 - 10, screen_height - 130}, GOLD_COLOR, GREEN_6_COLOR,
+				[&engine, &game_comp](Hud &hud)
+				{
+					SDL_Rect const &hud_rect = hud.getRectC();
+					hud.addText("avg_size", engine.getRenderer(), "Avg_size = ", BLACK_COLOR, engine.getFont(), {hud_rect.x + 5, hud_rect.y + 5, 100, 100}, 0.5, TEXT_POS::TOP_MID);
+					hud.addDynText("avg_size", engine.getRenderer(), std::to_string(10), BLACK_COLOR, {hud_rect.x + 105, hud_rect.y + 5}, engine.getGlyphMap(), engine.getAtlasText(), 0.5);
+					hud.addText("max_size", engine.getRenderer(), "Max_size = ", BLACK_COLOR, engine.getFont(), {hud_rect.x + 5, hud_rect.y + 20, 100, 100}, 0.5, TEXT_POS::TOP_MID);
+					hud.addDynText("max_size", engine.getRenderer(), std::to_string(10), BLACK_COLOR, {hud_rect.x + 105, hud_rect.y + 20}, engine.getGlyphMap(), engine.getAtlasText(), 0.5);
+				}
+			);
 			dis.addHud("Game", {5, 5, screen_width_66 - 10, screen_height - 10}, GOLD_COLOR, GREEN_6_COLOR,
 				[](Hud &hud)
 				{
 					(void)hud;
+				}
+			).setTickAction([&engine, &game_comp, &game_param, &log_hud](Hud &hud)
+				{
+					(void)hud;
+					if (!game_comp.game || !game_comp.agent)
+						return ;
+					if (!game_comp.train_thread && game_param.learning == true && game_comp.game && game_comp.agent)
+					{
+						game_comp.train_thread = std::make_unique<std::thread>(train, std::ref(game_comp), 100000);
+						game_comp.train_running = true;
+					}
+
+					log_hud.getDynTextByKey("avg_size").setText(std::to_string(game_comp.game->getAvgSize()));
+					log_hud.getDynTextByKey("max_size").setText(std::to_string(game_comp.game->getMaxSizeReached()));
+
+
+					if (!game_comp.train_running)
+					{
+						std::cout << game_comp.game->getAvgSize() << std::endl;
+					}
 				}
 			);
 		}
@@ -433,49 +521,82 @@ void	init_game_screen(Engine &engine, const int screen_width, const int screen_h
 	return ;
 }
 
-void	initEngine(Engine &engine, t_game_param &game_param)
+void	initEngine(Engine &engine, t_game_param &game_param, t_game_component &game_comp)
 {
 	const int	screen_width = engine.getDisplayWidth();
 	const int	screen_height = engine.getDisplayHeight();
 
 	init_title_screen(engine, screen_width, screen_height);
 	init_lobby_screen(engine, screen_width, screen_height, game_param);
-	init_game_screen(engine, screen_width, screen_height, game_param);
+	init_game_screen(engine, screen_width, screen_height, game_param, game_comp);
 
 	engine.setCurrentDisplay("Title_screen");
 }
 
+std::string help()
+{
+	return "";
+}
+
 int main(int argc, char **argv)
 {
-	(void)argc, (void)argv;
 	try
 	{
-		// std::srand(time(0));
+		std::srand(time(0));
 
-		// Parser	parser;
+		Parser	parser;
 
-		// // parser.addArgToParse("-visual", "string");
-		// parser.addArgToParse("-sessions", "int");
-		// parser.addArgToParse("-save", "string");
-		// // parser.addArgToParse("-learning", "string");
-		// parser.addArgToParse("-load", "string");
+		parser.setHelpMessage(help());
 
-		// auto args = parser.parse(argv, argc);
+		parser.addArgToParse("-visual", "string");
+		parser.addArgToParse("-sessions", "int");
+		parser.addArgToParse("-save", "string");
+		parser.addArgToParse("-dontlearn", "string");
+		parser.addArgToParse("-load", "string");
+		parser.addArgToParse("-board", "int");
 
-		// const size_t		sessions = args["-sessions"].empty() ? 10000 : std::atoi(args["-sessions"][0].c_str());
+		if (parser.parse(argv, argc) == ParseResult::HELP)
+			return (0);
+		auto args = parser.getParsedData();
+		auto founded = parser.getDataFounded();
 
-		// std::string const	load_filename = args["-load"].empty() ? "" : args["-load"][0];
+		const size_t		sessions = args["-sessions"].empty() ? 10000 : std::atoi(args["-sessions"][0].c_str());
 
-		// std::string const	save_filename = args["-save"].empty() ? "" : args["-save"][0];
+		std::string const	load_filename = args["-load"].empty() ? "" : args["-load"][0];
 
-		// Project	project(10, 10, load_filename);
+		std::string const	save_filename = args["-save"].empty() ? "" : args["-save"][0];
 
-		// project.launchProject(sessions, save_filename, false, true);
-		Engine			engine;
-		t_game_param	game_param;
+		int			board_x = 10;
+		int			board_y = 10;
 
-		initEngine(engine, game_param);
-		engine.start();
+		if (founded["-board"])
+		{
+			if (args["-board"].size() != 2)
+				throw std::runtime_error("Invalid Board Argument : 2 int Needed");
+			board_x = std::atoi(args["-board"][0].c_str());
+			board_y = std::atoi(args["-board"][1].c_str());
+			if (board_x < 5 || board_y < 5)
+				throw std::runtime_error("Invalid Board Argument : incorrect x value or y value");
+		}
+
+		Project	project(board_x, board_y, load_filename);
+
+		project.launchProject(sessions, save_filename, !founded.at("-dontlearn"), founded.at("-visual"));
+
+		// Engine			engine;
+		// t_game_param	game_param;
+
+		// t_game_component	game_component;
+
+		// game_param.board_size_x = 10;
+		// game_param.board_size_y = 10;
+		// game_param.discount_factor = 0.01;
+		// game_param.learning_rate = 0.01;
+		// game_param.greed_factor = 0.01;
+		// game_param.learning = true;
+
+		// initEngine(engine, game_param, game_component);
+		// engine.start();
 		return(0);
 	}
 	catch(const std::exception& e)

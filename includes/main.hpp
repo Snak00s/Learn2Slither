@@ -26,6 +26,9 @@
 # include <filesystem>
 # include <functional>
 # include <memory>
+# include <thread>
+# include <atomic>
+#include <mutex>
 
 #include "Engine/sdl_color.hpp"
 
@@ -44,7 +47,21 @@ typedef struct {
 	double	learning_rate;
 	double	discount_factor;
 	double	greed_factor;
+
+	bool	learning;
 } t_game_param;
+
+class Game;
+class Agent;
+typedef struct {
+
+	std::unique_ptr<Game>			game;
+	std::unique_ptr<Agent>			agent;
+	std::unique_ptr<std::thread>	train_thread;
+	std::atomic<bool>				train_running;
+	std::mutex						mtx;
+
+} t_game_component;
 
 enum class Compass {
 	NORTH,

@@ -162,9 +162,9 @@ Engine::~Engine()
 {
 	SDL_DestroyTexture(this->_atlas_texture);
 	TTF_CloseFont(this->_font);
-	TTF_Quit();
 	SDL_DestroyRenderer(this->_renderer);
 	SDL_DestroyWindow(this->_win);
+	TTF_Quit();
 	SDL_Quit();
 	return ;
 }
