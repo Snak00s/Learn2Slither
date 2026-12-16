@@ -1,7 +1,6 @@
 CXX				= c++
 CXXFLAGS		= -Wall -Werror -Wextra -std=c++20 -O3
 
-SDLFLAGS			= -lSDL2 -lGL -lSDL2_ttf
 HEADERS			= ./includes/
 SRC_DIR			= ./srcs/
 OBJ_DIR			= ./objs/
@@ -11,15 +10,6 @@ CXXFLAGS += -I$(HEADERS)
 SRCS			= main.cpp	\
 					utils.cpp	\
 					class/Parser.cpp	\
-					class/Engine/Text.cpp	\
-					class/Engine/Glyph.cpp	\
-					class/Engine/DynText.cpp	\
-					class/Engine/Button.cpp	\
-					class/Engine/Slider.cpp	\
-					class/Engine/Hud.cpp	\
-					class/Engine/Engine.cpp	\
-					class/Engine/Display.cpp	\
-					class/Engine/InputsState.cpp	\
 					class/Project.cpp	\
 					class/Game.cpp	\
 					class/Board.cpp	\
@@ -35,8 +25,7 @@ NAME			= Learn2Slither
 all: $(NAME)
 
 $(NAME): $(OBJS)
-		$(CXX) $(CXXFLAGS) $(OBJS) -o $(NAME) $(SDLFLAGS)
-# 		$(CXX) $(CXXFLAGS) $(OBJS) -o $(NAME)
+		$(CXX) $(CXXFLAGS) $(OBJS) -o $(NAME)
 
 $(OBJ_DIR)%.o: $(SRC_DIR)%.cpp
 		@mkdir -p $(dir $@)
