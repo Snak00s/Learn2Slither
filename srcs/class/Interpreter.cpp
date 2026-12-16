@@ -112,9 +112,10 @@ uint32_t	Interpreter::interpretView(BOARD_ROW const &north, BOARD_ROW const &sou
 //S W G R  S W G R  S W G R  S W G R
 
 //After
-//North            South            East             West
-//0000000000000000 0000000000000000 0000000000000000 0000000000000000
-//S   W   G   R    S   W   G   R    S   W   G   R    S   W   G   R
+//North                 South                 East                  West
+//0000000000000000      0000000000000000      0000000000000000      0000000000000000
+//S    W    G    R      S    W    G    R      S    W    G    R      S    W    G    R
+//0000 0010 0000 0000   0000 0010 0100 0101   0000 0010 0000 0000   0001 0000 0000 0000
 
 // S : 4byte
 //possibility :
@@ -151,20 +152,38 @@ uint32_t	Interpreter::interpretView(BOARD_ROW const &north, BOARD_ROW const &sou
 // 	}
 // }
 
+// int		Interpreter::range_value_long(const uint32_t idx, uint32_t const siz)
+// {
+// 	uint32_t dif = siz - 1 - idx;
+// 	if (idx == 0)
+// 		return (0b0001);
+// 	else if (dif == 1)
+// 		return (0b0111);
+// 	else if (dif < siz / 5)
+// 		return (0b0010);
+// 	else if (dif < 2 * siz / 5)
+// 		return (0b0011);
+// 	else if (dif < 3 * siz / 5)
+// 		return (0b0100);
+// 	else if (dif < 4 * siz / 5)
+// 		return (0b0101);
+// 	else
+// 		return (0b0110);
+// }
+
 int		Interpreter::range_value_long(const uint32_t idx, uint32_t const siz)
 {
-	uint32_t dif = siz - 1 - idx;
 	if (idx == 0)
 		return (0b0001);
-	else if (dif == 1)
+	else if (idx == siz - 2)
 		return (0b0111);
-	else if (dif < siz / 5)
+	else if (idx < siz / 5)
 		return (0b0010);
-	else if (dif < 2 * siz / 5)
+	else if (idx < 2 * siz / 5)
 		return (0b0011);
-	else if (dif < 3 * siz / 5)
+	else if (idx < 3 * siz / 5)
 		return (0b0100);
-	else if (dif < 4 * siz / 5)
+	else if (idx < 4 * siz / 5)
 		return (0b0101);
 	else
 		return (0b0110);

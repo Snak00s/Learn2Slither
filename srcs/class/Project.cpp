@@ -15,21 +15,30 @@ Project::~Project()
 	return ;
 }
 
+void	Project::_printInfo(const int snake_size)
+{
+	std::cout << "nbr game = " << this->_game.getTotalGamePlayed() << std::endl;
+	std::cout << "size = " << snake_size << std::endl;
+	std::cout << "max size = " << this->_game.getMaxSizeReached() << std::endl;
+	std::cout << "avg size = " << this->_game.getAvgSize() << std::endl;
+	std::cout << "REACH 10 AMMOUNT : " << this->_game.getTimeReach10() << std::endl;
+	std::cout << "SIZE Q_TABLE = " << this->_agent.getQTable().size() << std::endl;
+}
+
 void	Project::launchProject(const size_t sessions_ammount, std::string save_model_filename, bool learning, bool visual)
 {
 	Game	&game = this->_game;
 	Snake	&snake = game.getSnake();
 	Agent	&agent = this->_agent;
-	int game_counter = 0;
-
+	
 	if (learning == false)
 		agent.setGreedFactor(0);
-
+	
+	int game_counter = 0;
 	while(game.getTotalGamePlayed() < sessions_ammount)
 	{
 		//agent action
 		int	snake_size = snake.getBodySize();
-		int turn_played = game.getTurnPlayed();
 		AgentAction const	action = agent.takeAction();
 
 		//----------------------------------------------------------------------
@@ -38,11 +47,11 @@ void	Project::launchProject(const size_t sessions_ammount, std::string save_mode
 		//----------------------------------------------------------------------
 
 		//interpret tile and snake view
-		const int			reward = Interpreter::interpretEventReward(event, snake_size >= 10);		//main reward
+		const int			reward = Interpreter::interpretEventReward(event, snake_size >= 10);	//main reward
 		const uint64_t		state = Interpreter::interpretViewLong(snake.getNorthVision(),
 															snake.getSouthVision(),
 															snake.getEastVision(),
-															snake.getWestVision()); //next state
+															snake.getWestVision()); 				//next state
 		// send state and reward to agent and update q-table
 
 		if (learning == true)
@@ -52,20 +61,15 @@ void	Project::launchProject(const size_t sessions_ammount, std::string save_mode
 
 		if (event == GameEvent::LOOSE)
 		{
-			game_counter++;
 			double greed = agent.getGreedFactor();
 			if (learning == true && greed > 0.1)
 				agent.setGreedFactor(greed * 0.9999);
+			game_counter++;
 		}
 		if (game_counter >= 1000)
 		{
 			clear();
-			std::cout << "nbr game = " << game.getTotalGamePlayed() << std::endl;
-			std::cout << "size = " << snake_size << std::endl;
-			std::cout << "max size = " << game.getMaxSizeReached() << std::endl;
-			std::cout << "avg size = " << game.getAvgSize() << std::endl;
-			std::cout << "REACH 10 AMMOUNT : " << game.getTimeReach10() << std::endl;
-			std::cout << "SIZE Q_TABLE = " << agent.getQTable().size() << std::endl;
+			this->_printInfo(snake_size);
 			game_counter = 0;
 		}
 		if (visual == true)
@@ -73,7 +77,6 @@ void	Project::launchProject(const size_t sessions_ammount, std::string save_mode
 			clear();
 			std::cout << game << std::endl;
 			std::cout << "size = " << snake_size << std::endl;
-			std::cout << "turn = " << turn_played << std::endl;
 			usleep(5000);
 		}
 	}

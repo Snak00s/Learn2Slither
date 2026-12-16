@@ -1,13 +1,8 @@
 #include "Agent.hpp"
 
-Agent::Agent(uint64_t starting_state, double learning_rate, double discount_factor, double greed_factor) : _learning_rate(learning_rate), _discount_factor(discount_factor), _greed_factor(greed_factor),  _actual_state(starting_state)
+Agent::Agent(uint64_t starting_state, double learning_rate, double discount_factor, double greed_factor) : _learning_rate(learning_rate), _discount_factor(discount_factor), _greed_factor(greed_factor), _actual_state(starting_state)
 {
 	this->_q_table.emplace(starting_state, std::vector<double>(3, 0));
-	return ;
-}
-
-Agent::Agent(double learning_rate, double discount_factor, double greed_factor) : _learning_rate(learning_rate), _discount_factor(discount_factor), _greed_factor(greed_factor),  _actual_state(0)
-{
 	return ;
 }
 
@@ -24,6 +19,8 @@ void	Agent::_pickBestAction(void)
 	for (int i = 1; i < 3; i++)
 	{
 		if (actions[i] > actions[best_action_idx])
+			best_action_idx = i;
+		else if (actions[i] == actions[best_action_idx] && rand() % 2)
 			best_action_idx = i;
 	}
 
