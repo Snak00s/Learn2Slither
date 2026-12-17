@@ -1,8 +1,7 @@
 #include "Agent.hpp"
 
-Agent::Agent(uint64_t starting_state, double learning_rate, double discount_factor, double greed_factor) : _learning_rate(learning_rate), _discount_factor(discount_factor), _greed_factor(greed_factor), _actual_state(starting_state)
+Agent::Agent(double learning_rate, double discount_factor, double greed_factor) : _learning_rate(learning_rate), _discount_factor(discount_factor), _greed_factor(greed_factor)
 {
-	this->_q_table.emplace(starting_state, std::vector<double>(3, 0));
 	return ;
 }
 

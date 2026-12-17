@@ -34,7 +34,6 @@ class Snake
 		void	enlargeBody(SNAKE_POS const &tail);
 		void	decreaseBody(void);
 
-		// SNAKE_POS	move(Snake_dir dir);
 		SNAKE_POS	agentMove(AgentAction action);
 		void		clearOldSnakeVision(const int board_max_x, const int board_max_y);
 		void		updateSnakeVision(const BOARD_VEC &vec, const int board_max_x, const int board_max_y);
@@ -44,6 +43,7 @@ class Snake
 		SNAKE_VEC	&getSnakeBody(void);
 		BOARD_VEC	&getSnakeVision(void);
 		int			getBodySize(void) const;
+		Compass		getDir(void) const;
 
 		BOARD_ROW const	&getNorthVision(void) const;
 		BOARD_ROW const	&getSouthVision(void) const;

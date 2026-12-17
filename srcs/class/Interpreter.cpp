@@ -1,20 +1,37 @@
 #include"Interpreter.hpp"
 
+// int Interpreter::interpretEventReward(GameEvent const event, bool size10)
+// {
+// 	switch (event)
+// 	{
+// 		case GameEvent::NOTHING:
+// 			return (-1);
+// 		case GameEvent::LOOSE:
+// 			return (size10 == true ? -100 : -200);
+// 		case GameEvent::DECREASE:
+// 			return (-50);
+// 		case GameEvent::ENLARGE:
+// 			return (50);
+		
+// 		default:
+// 			return(0);
+// 	}
+// }
+
 int Interpreter::interpretEventReward(GameEvent const event, bool size10)
 {
 	switch (event)
 	{
 		case GameEvent::NOTHING:
 			return (-1);
-		case GameEvent::LOOSE:
-			return (size10 == true ? -100 : -200);
-		case GameEvent::DECREASE:
-			return (-50);
 		case GameEvent::ENLARGE:
-			return (50);
-		
+			return (150);
+		case GameEvent::DECREASE:
+			return (-80);
+		case GameEvent::LOOSE:
+			return (size10 ? -200 : -300);
 		default:
-			return(0);
+			return (0);
 	}
 }
 //Before
@@ -46,55 +63,20 @@ int Interpreter::interpretEventReward(GameEvent const event, bool size10)
 // 1101 : 13
 // 1110 : 14
 // 1111 : 15
-// int		Interpreter::range_value_long(const uint32_t idx, const bool dirIsVertical)
-// {
-// 	if (dirIsVertical)
-// 	{
-// 		if (idx == 0)
-// 			return (0b0001);
-// 		return (0b0010) + std::upper_bound(quintile_y.begin(), quintile_y.end(), idx) - quintile_y.begin();
-// 	}
-// 	else
-// 	{
-// 		if (idx == 0)
-// 			return (0b0001);
-// 		return (0b0010) + std::upper_bound(quintile_x.begin(), quintile_x.end(), idx) - quintile_x.begin();
 
-// 	}
-// }
-
-// int		Interpreter::range_value_long(const uint32_t idx, uint32_t const siz)
-// {
-// 	uint32_t dif = siz - 1 - idx;
-// 	if (idx == 0)
-// 		return (0b0001);
-// 	else if (dif == 1)
-// 		return (0b0111);
-// 	else if (dif < siz / 5)
-// 		return (0b0010);
-// 	else if (dif < 2 * siz / 5)
-// 		return (0b0011);
-// 	else if (dif < 3 * siz / 5)
-// 		return (0b0100);
-// 	else if (dif < 4 * siz / 5)
-// 		return (0b0101);
-// 	else
-// 		return (0b0110);
-// }
-
-int		Interpreter::range_value_long(const uint32_t idx, uint32_t const siz)
+int		Interpreter::range_value_long(const size_t idx, size_t const siz)
 {
 	if (idx == 0)
 		return (0b0001);
 	else if (idx == siz - 2)
 		return (0b0111);
-	else if (idx < siz / 5)
+	else if (idx * 100 < (siz * 100) / 5)
 		return (0b0010);
-	else if (idx < 2 * siz / 5)
+	else if (idx * 100 < 2 * (siz * 100) / 5)
 		return (0b0011);
-	else if (idx < 3 * siz / 5)
+	else if (idx * 100 < 3 * (siz * 100) / 5)
 		return (0b0100);
-	else if (idx < 4 * siz / 5)
+	else if (idx * 100 < 4 * (siz * 100) / 5)
 		return (0b0101);
 	else
 		return (0b0110);
@@ -102,13 +84,13 @@ int		Interpreter::range_value_long(const uint32_t idx, uint32_t const siz)
 
 uint16_t	Interpreter::interpretRowStateLong(BOARD_ROW const &row)
 {
-	uint8_t s_range = 0;
-	uint8_t w_range = 0;
-	uint8_t g_range = 0;
-	uint8_t r_range = 0;
+	int s_range = 0;
+	int w_range = 0;
+	int g_range = 0;
+	int r_range = 0;
 
-	uint32_t idx = 0;
-	uint32_t siz = row.size();
+	size_t idx = 0;
+	size_t const siz = row.size();
 	for (auto c : row)
 	{
 		switch (c)
@@ -140,6 +122,58 @@ uint16_t	Interpreter::interpretRowStateLong(BOARD_ROW const &row)
 
 	uint16_t c = (s_range << 12 | w_range << 8 | g_range << 4 | r_range);
 	return (c);
+}
+
+// uint64_t	Interpreter::interpretViewDir(BOARD_ROW const &north, BOARD_ROW const &south, BOARD_ROW const &east, BOARD_ROW const &west, Compass const dir)
+// {
+// 	switch (dir)
+// 	{
+// 		case Compass::NORTH:
+// 			return (static_cast<uint64_t>(interpretRowStateLong(west)) << 32
+// 					| static_cast<uint64_t>(interpretRowStateLong(north)) << 16
+// 					| static_cast<uint64_t>(interpretRowStateLong(east)));
+// 		case Compass::EAST:
+// 			return (static_cast<uint64_t>(interpretRowStateLong(north)) << 32
+// 					| static_cast<uint64_t>(interpretRowStateLong(east)) << 16
+// 					| static_cast<uint64_t>(interpretRowStateLong(south)));
+// 		case Compass::SOUTH:
+// 			return (static_cast<uint64_t>(interpretRowStateLong(east)) << 32
+// 					| static_cast<uint64_t>(interpretRowStateLong(south)) << 16
+// 					| static_cast<uint64_t>(interpretRowStateLong(west)));
+// 		case Compass::WEST:
+// 			return (static_cast<uint64_t>(interpretRowStateLong(south)) << 32
+// 					| static_cast<uint64_t>(interpretRowStateLong(west)) << 16
+// 					| static_cast<uint64_t>(interpretRowStateLong(north)));
+// 	}
+// 	return (0);
+// }
+
+uint64_t	Interpreter::interpretViewDir(BOARD_ROW const &north, BOARD_ROW const &south, BOARD_ROW const &east, BOARD_ROW const &west, Compass const dir)
+{
+	switch (dir)
+	{
+		case Compass::NORTH:
+			return (static_cast<uint64_t>(interpretRowStateLong(north)) << 48
+					| static_cast<uint64_t>(interpretRowStateLong(east)) << 32
+					| static_cast<uint64_t>(interpretRowStateLong(south)) << 16
+					| static_cast<uint64_t>(interpretRowStateLong(west)));
+		case Compass::EAST:
+			return (static_cast<uint64_t>(interpretRowStateLong(east)) << 48
+					| static_cast<uint64_t>(interpretRowStateLong(south)) << 32
+					| static_cast<uint64_t>(interpretRowStateLong(west)) << 16
+					| static_cast<uint64_t>(interpretRowStateLong(north)));
+		case Compass::SOUTH:
+			return (static_cast<uint64_t>(interpretRowStateLong(south)) << 48
+					| static_cast<uint64_t>(interpretRowStateLong(west)) << 32
+					| static_cast<uint64_t>(interpretRowStateLong(north)) << 16
+					| static_cast<uint64_t>(interpretRowStateLong(east)));
+		case Compass::WEST:
+			return (static_cast<uint64_t>(interpretRowStateLong(west)) << 48
+					| static_cast<uint64_t>(interpretRowStateLong(north)) << 32
+					| static_cast<uint64_t>(interpretRowStateLong(east)) << 16
+					| static_cast<uint64_t>(interpretRowStateLong(south)));
+	}
+	return (0);
 }
 
 uint64_t	Interpreter::interpretViewLong(BOARD_ROW const &north, BOARD_ROW const &south, BOARD_ROW const &east, BOARD_ROW const &west)

@@ -1,6 +1,6 @@
 #include "Game.hpp"
 
-Game::Game(const int board_size_x, const int board_size_y) : _board(board_size_x, board_size_y), _total_game_played(0), _total_losses(0), _time_reach_10(0), _max_size_reached(0), _turn_played(0) {
+Game::Game(const int board_size_x, const int board_size_y) : _board(board_size_x, board_size_y), _total_game_played(0), _total_losses(0), _total_loss_turn_limit(0), _time_reach_10(0), _max_size_reached(0), _turn_played(0) {
 	this->_snake = Snake(this->_board.getBoardVec());
 	this->_board.generateApple(this->_snake.getSnakeBody(), 2, 'G');
 	this->_board.generateApple(this->_snake.getSnakeBody(), 1, 'R');
@@ -66,6 +66,7 @@ GameEvent	Game::playTurn(AgentAction action)
 	Board &board = this->_board;
 	if (this->_turn_played > board.getBoardSizeX() * board.getBoardSizeY() * 10)
 	{
+		this->_total_loss_turn_limit++;
 		this->_lose();
 		return (GameEvent::LOOSE);
 	}
@@ -138,6 +139,7 @@ Snake	&Game::getSnake(void) { return this->_snake; }
 Board	&Game::getBoard(void) { return this->_board; }
 size_t	Game::getTotalGamePlayed(void) const { return this->_total_game_played; }
 size_t	Game::getTotalLosses(void) const { return this->_total_losses; }
+size_t	Game::getTotalLossesTurnLimit(void) const { return this->_total_loss_turn_limit; }
 size_t	Game::getTimeReach10(void) const { return this->_time_reach_10; }
 size_t	Game::getMaxSizeReached(void) const { return this->_max_size_reached; }
 int		Game::getTurnPlayed(void) const { return this->_turn_played; }

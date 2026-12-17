@@ -191,33 +191,6 @@ void	Snake::decreaseBody(void) {
 	return ;
 }
 
-// SNAKE_POS	Snake::move(Snake_dir dir) {
-
-// 	this->_prev_pos = this->_snake_vec[0];
-
-// 	for (int i = this->_bodySize - 1; i > 0; i--)
-// 		this->_snake_vec[i] = this->_snake_vec[i - 1];
-// 	switch (dir)
-// 	{
-// 		case Snake_dir::MOVE_UP:
-// 			this->_snake_vec[0].second -= 1;
-// 			break;
-// 		case Snake_dir::MOVE_LEFT:
-// 			this->_snake_vec[0].first -= 1;
-// 			break;
-// 		case Snake_dir::MOVE_DOWN:
-// 			this->_snake_vec[0].second += 1;
-// 			break;
-// 		case Snake_dir::MOVE_RIGHT:
-// 			this->_snake_vec[0].first += 1;
-// 			break;
-		
-// 		default:
-// 			break;
-// 	}
-// 	return (this->getHeadPos());
-// }
-
 void		Snake::_applyAgentAction()
 {
 	switch (this->_dir)
@@ -439,6 +412,11 @@ BOARD_VEC	&Snake::getSnakeVision(void) {
 
 int			Snake::getBodySize(void) const {
 	return this->_bodySize;
+}
+
+Compass		Snake::getDir(void) const
+{
+	return this->_dir;
 }
 
 BOARD_ROW const	&Snake::getNorthVision(void) const

@@ -18,7 +18,7 @@ class Agent
 		void												_pickBestAction(void);
 
 	public:
-		Agent(uint64_t starting_state, double learning_rate, double discount_factor, double greed_factor);
+		Agent(double learning_rate, double discount_factor, double greed_factor);
 		~Agent();
 
 		AgentAction	takeAction(void);

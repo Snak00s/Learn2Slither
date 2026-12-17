@@ -10,6 +10,7 @@ class Game
 		Snake				_snake;
 		size_t				_total_game_played;
 		size_t				_total_losses;
+		size_t				_total_loss_turn_limit;
 		size_t				_time_reach_10;
 		size_t				_max_size_reached;
 		std::vector<size_t>	_snake_size_vec;
@@ -32,6 +33,7 @@ class Game
 		Snake		&getSnake(void);
 		size_t		getTotalGamePlayed(void) const;
 		size_t		getTotalLosses(void) const;
+		size_t		getTotalLossesTurnLimit(void) const;
 		size_t		getTimeReach10(void) const;
 		size_t		getMaxSizeReached(void) const;
 		int			getTurnPlayed(void) const;
