@@ -1,30 +1,5 @@
 #include"Interpreter.hpp"
 
-uint32_t Interpreter::board_x;
-std::vector<uint32_t>	Interpreter::quintile_x;
-// uint32_t	quintile_x[4];
-uint32_t Interpreter::board_y;
-std::vector<uint32_t>	Interpreter::quintile_y;
-// uint32_t	quintile_y[4];
-
-int Interpreter::interpretEventReward(GameEvent const event)
-{
-	switch (event)
-	{
-		case GameEvent::NOTHING:
-			return (-1);
-		case GameEvent::LOOSE:
-			return (-100);
-		case GameEvent::DECREASE:
-			return (-50);
-		case GameEvent::ENLARGE:
-			return (50);
-		
-		default:
-			return(0);
-	}
-}
-
 int Interpreter::interpretEventReward(GameEvent const event, bool size10)
 {
 	switch (event)
@@ -41,70 +16,6 @@ int Interpreter::interpretEventReward(GameEvent const event, bool size10)
 		default:
 			return(0);
 	}
-}
-
-
-// 00 = none
-// 01 = next to
-// 10 = not far
-// 11 = far
-int		range_value(int idx)
-{
-	if (idx == 0)
-		return (0b01);
-	else if (idx < 3)
-		return (0b10);
-	else
-		return (0b11);
-}
-
-uint8_t	Interpreter::interpretRowState(BOARD_ROW const &row)
-{
-	uint8_t s_range = 0;
-	uint8_t w_range = 0;
-	uint8_t g_range = 0;
-	uint8_t r_range = 0;
-
-	size_t idx = 0;
-	for (auto c : row)
-	{
-		switch (c)
-		{
-			case 'S':
-				if (s_range == 0)
-					s_range = range_value(idx);
-				break;
-			case 'W':
-				if (w_range == 0)
-					w_range = range_value(idx);
-				break;
-			case 'G':
-				if (g_range == 0)
-					g_range = range_value(idx);
-				break;
-			case 'R':
-				if (r_range == 0)
-					r_range = range_value(idx);
-				break;
-			
-			default:
-				break;
-		}
-		idx++;
-		if (s_range || w_range)
-			break;
-	}
-
-	uint8_t c = (s_range << 6 | w_range << 4 | g_range << 2 | r_range);
-	return (c);
-}
-
-uint32_t	Interpreter::interpretView(BOARD_ROW const &north, BOARD_ROW const &south, BOARD_ROW const &east, BOARD_ROW const &west)
-{
-	return (static_cast<uint32_t>(interpretRowState(north) << 24
-									| interpretRowState(south) << 16
-									| interpretRowState(east) << 8
-									| interpretRowState(west)));
 }
 //Before
 //North    South    East     West
@@ -187,12 +98,10 @@ int		Interpreter::range_value_long(const uint32_t idx, uint32_t const siz)
 		return (0b0101);
 	else
 		return (0b0110);
-		// return (0b0010) + std::upper_bound(quintile_y.begin(), quintile_y.end(), idx) - quintile_y.begin();
 }
 
-uint16_t	Interpreter::interpretRowStateLong(BOARD_ROW const &row, const bool dirIsVertical)
+uint16_t	Interpreter::interpretRowStateLong(BOARD_ROW const &row)
 {
-	(void)dirIsVertical;
 	uint8_t s_range = 0;
 	uint8_t w_range = 0;
 	uint8_t g_range = 0;
@@ -235,26 +144,8 @@ uint16_t	Interpreter::interpretRowStateLong(BOARD_ROW const &row, const bool dir
 
 uint64_t	Interpreter::interpretViewLong(BOARD_ROW const &north, BOARD_ROW const &south, BOARD_ROW const &east, BOARD_ROW const &west)
 {
-	return (static_cast<uint64_t>(interpretRowStateLong(north, true)) << 48
-			| static_cast<uint64_t>(interpretRowStateLong(south, true)) << 32
-			| static_cast<uint64_t>(interpretRowStateLong(east, false)) << 16
-			| static_cast<uint64_t>(interpretRowStateLong(west, false)));
-}
-
-void		Interpreter::setBoardX(uint32_t x_size)
-{
-	Interpreter::board_x = x_size;
-	quintile_x.assign({x_size / 5,
-						(2 * x_size) / 5,
-						(3 * x_size) / 5,
-						(4 * x_size) / 5});
-}
-
-void		Interpreter::setBoardY(uint32_t y_size)
-{
-	Interpreter::board_y = y_size;
-	quintile_y.assign({y_size / 5,
-						(2 * y_size) / 5,
-						(3 * y_size) / 5,
-						(4 * y_size) / 5});
+	return (static_cast<uint64_t>(interpretRowStateLong(north)) << 48
+			| static_cast<uint64_t>(interpretRowStateLong(south)) << 32
+			| static_cast<uint64_t>(interpretRowStateLong(east)) << 16
+			| static_cast<uint64_t>(interpretRowStateLong(west)));
 }

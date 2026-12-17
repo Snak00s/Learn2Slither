@@ -1,12 +1,10 @@
 #include"Project.hpp"
 
 Project::Project(const size_t game_board_size_x, const size_t game_board_size_y, std::string load_model_filename) : _game(game_board_size_x, game_board_size_y),
-	_agent(Interpreter::interpretView(_game.getSnake().getNorthVision(), _game.getSnake().getSouthVision(), _game.getSnake().getEastVision(), _game.getSnake().getWestVision()), 0.1, 0.90, 1)
+	_agent(Interpreter::interpretViewLong(_game.getSnake().getNorthVision(), _game.getSnake().getSouthVision(), _game.getSnake().getEastVision(), _game.getSnake().getWestVision()), 0.1, 0.90, 1)
 {
 	if (!load_model_filename.empty() && load_model_filename != "")
 		this->_agent.loadModel(load_model_filename);
-	Interpreter::setBoardX(game_board_size_x);
-	Interpreter::setBoardY(game_board_size_y);
 	return ;
 }
 
